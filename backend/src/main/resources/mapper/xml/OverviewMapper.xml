@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.relayer.mapper.OverviewMapper">
+
+    <select id="selectOverviewSummary" resultType="map">
+        SELECT
+            (SELECT COUNT(*) FROM relayer_message_lifecycle) AS messageTotal,
+            (SELECT COUNT(*) FROM relayer_message_lifecycle WHERE overall_status = 'SUCCESS') AS successCount,
+            (SELECT COUNT(*) FROM relayer_message_lifecycle WHERE overall_status = 'PROCESSING') AS processingCount,
+            (SELECT COUNT(*) FROM relayer_message_lifecycle WHERE overall_status = 'FAILED') AS failedCount,
+            (SELECT COALESCE(ROUND(COUNT(*) / 60, 2), 0)
+             FROM relayer_message_lifecycle
+             WHERE first_seen_at >= DATE_SUB(NOW(), INTERVAL 1 MINUTE)) AS currentTps,
+            (SELECT COALESCE(ROUND(AVG(total_duration_ms), 2), 0)
+             FROM relayer_message_lifecycle) AS avgLatencyMs,
+            (SELECT COUNT(*)
+             FROM relayer_message_lifecycle
+             WHERE overall_status = 'PROCESSING' AND ucp_id IS NOT NULL) AS activeUcpCount,
+            (SELECT COUNT(*) FROM ptc_service) AS ptcRegisteredCount
+    </select>
+
+    <select id="selectDomainBindings" resultType="map">
+        SELECT
+            d.domain,
+            d.instance AS blockchainId,
+            d.blockchain_product AS blockchainProduct,
+            b.product,
+            b.alias,
+            CAST(b.properties AS CHAR) AS blockchainProperties,
+            DATE_FORMAT(d.gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate
+        FROM domain_cert d
+        LEFT JOIN blockchain b ON b.blockchain_id = d.instance
+        WHERE d.instance IS NOT NULL
+        ORDER BY d.domain
+    </select>
+
+    <select id="selectTpbtaBindings" resultType="map">
+        SELECT
+            blockchain_id AS blockchainId,
+            blockchain_product AS blockchainProduct,
+            sender_domain AS senderDomain,
+            receiver_domain AS receiverDomain,
+            ptc_service_id AS ptcServiceId,
+            version,
+            ptc_verify_anchor_version AS ptcVerifyAnchorVersion,
+            DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate
+        FROM tpbta
+        ORDER BY gmt_create DESC, id DESC
+    </select>
+
+    <select id="selectAclEdges" resultType="map">
+        SELECT
+            owner_domain AS ownerDomain,
+            grant_domain AS grantDomain,
+            owner_identity AS ownerIdentity,
+            grant_identity AS grantIdentity,
+            DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate
+        FROM cross_chain_msg_acl
+        WHERE is_deleted = 0
+        ORDER BY gmt_create DESC
+    </select>
+
+    <select id="selectPluginServers" resultType="map">
+        SELECT
+            ps_id AS psId,
+            address,
+            state,
+            domains_serving AS domainsServing,
+            products_supported AS productsSupported
+        FROM plugin_server_objects
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectPtcServices" resultType="map">
+        SELECT
+            service_id AS serviceId,
+            type,
+            state,
+            issuer_bcdns_domain_space AS issuerBcdnsDomainSpace
+        FROM ptc_service
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectPtcTrustRoots" resultType="map">
+        SELECT
+            ptc_service_id AS ptcServiceId,
+            latest_verify_anchor AS latestVerifyAnchor,
+            issuer_bcdns_domain_space AS issuerBcdnsDomainSpace,
+            CAST(network_info AS CHAR) AS networkInfoJson
+        FROM ptc_trust_root
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectEmbeddedPtcTrustRoots" resultType="map">
+        SELECT
+            latest_verify_anchor AS latestVerifyAnchor,
+            issuer_bcdns_domain_space AS issuerBcdnsDomainSpace,
+            CAST(network_info AS CHAR) AS networkInfoJson
+        FROM embedded_bcdns_ptc_trust_root
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectTopologyMeta" resultType="map">
+        SELECT
+            (SELECT COUNT(*) FROM crosschain_channel) AS channelCount,
+            (SELECT COUNT(*) FROM bta) AS btaCount,
+            (SELECT COUNT(*) FROM tpbta) AS tpbtaCount
+    </select>
+
+    <select id="selectSdpArchiveSummary" resultType="map">
+        SELECT
+            COUNT(*) AS messageTotal,
+            SUM(CASE WHEN tx_success = 1 OR process_state = 'tx_success' THEN 1 ELSE 0 END) AS successCount,
+            SUM(CASE WHEN tx_success = 0 OR process_state IN ('tx_failed', 'failed') THEN 1 ELSE 0 END) AS failedCount,
+            COALESCE(ROUND(SUM(CASE WHEN gmt_create >= DATE_SUB(NOW(), INTERVAL 1 MINUTE) THEN 1 ELSE 0 END) / 60, 2), 0) AS currentTps,
+            COALESCE(ROUND(AVG(GREATEST(TIMESTAMPDIFF(MICROSECOND, gmt_create, COALESCE(gmt_modified, gmt_create)) / 1000, 0)), 2), 0) AS avgLatencyMs
+        FROM sdp_msg_archive
+    </select>
+
+    <select id="selectArchiveDomains" resultType="map">
+        SELECT DISTINCT
+            sender_domain_name AS domain,
+            sender_instance AS blockchainId,
+            sender_blockchain_product AS blockchainProduct
+        FROM sdp_msg_archive
+        WHERE sender_domain_name IS NOT NULL
+        UNION
+        SELECT DISTINCT
+            receiver_domain_name AS domain,
+            receiver_instance AS blockchainId,
+            receiver_blockchain_product AS blockchainProduct
+        FROM sdp_msg_archive
+        WHERE receiver_domain_name IS NOT NULL
+    </select>
+
+    <select id="selectSdpArchiveLiveFeed" resultType="com.demo.relayer.model.vo.LiveFeedItemVO">
+        SELECT
+            CONCAT('sdp-archive|', s.id) AS messageKey,
+            COALESCE(s.message_id, CONCAT('sdp-archive|', s.id)) AS messageId,
+            a.ucp_id AS ucpId,
+            s.sender_domain_name AS sourceDomain,
+            s.receiver_domain_name AS targetDomain,
+            'ARCHIVED' AS currentStage,
+            CASE
+                WHEN s.tx_success = 1 OR s.process_state = 'tx_success' THEN 'SUCCESS'
+                WHEN s.tx_success = 0 OR s.process_state IN ('tx_failed', 'failed') THEN 'FAILED'
+                ELSE 'PROCESSING'
+            END AS status,
+            GREATEST(TIMESTAMPDIFF(MICROSECOND, s.gmt_create, COALESCE(s.gmt_modified, s.gmt_create)) / 1000, 0) AS durationMs,
+            CASE WHEN s.tx_hash IS NOT NULL THEN TRUE ELSE FALSE END AS enteredTargetExecution,
+            u.txhash AS sourceTxHash,
+            s.tx_hash AS targetTxHash,
+            DATE_FORMAT(COALESCE(u.gmt_create, s.gmt_create), '%Y-%m-%dT%H:%i:%s') AS firstSeenAt
+        FROM sdp_msg_archive s
+        LEFT JOIN auth_msg_archive a ON a.id = s.auth_msg_id
+        LEFT JOIN ucp_pool u ON u.ucp_id = a.ucp_id
+        <where>
+            <if test="query.status != null and query.status != ''">
+                AND (
+                    CASE
+                        WHEN s.tx_success = 1 OR s.process_state = 'tx_success' THEN 'SUCCESS'
+                        WHEN s.tx_success = 0 OR s.process_state IN ('tx_failed', 'failed') THEN 'FAILED'
+                        ELSE 'PROCESSING'
+                    END
+                ) = #{query.status}
+            </if>
+            <if test="query.sourceDomain != null and query.sourceDomain != ''">
+                AND s.sender_domain_name = #{query.sourceDomain}
+            </if>
+            <if test="query.targetDomain != null and query.targetDomain != ''">
+                AND s.receiver_domain_name = #{query.targetDomain}
+            </if>
+        </where>
+        ORDER BY s.gmt_create DESC, s.id DESC
+        LIMIT #{query.offset}, #{query.size}
+    </select>
+
+    <select id="countSdpArchiveLiveFeed" resultType="long">
+        SELECT COUNT(*)
+        FROM sdp_msg_archive s
+        <where>
+            <if test="query.status != null and query.status != ''">
+                AND (
+                    CASE
+                        WHEN s.tx_success = 1 OR s.process_state = 'tx_success' THEN 'SUCCESS'
+                        WHEN s.tx_success = 0 OR s.process_state IN ('tx_failed', 'failed') THEN 'FAILED'
+                        ELSE 'PROCESSING'
+                    END
+                ) = #{query.status}
+            </if>
+            <if test="query.sourceDomain != null and query.sourceDomain != ''">
+                AND s.sender_domain_name = #{query.sourceDomain}
+            </if>
+            <if test="query.targetDomain != null and query.targetDomain != ''">
+                AND s.receiver_domain_name = #{query.targetDomain}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectLiveFeed" resultType="com.demo.relayer.model.vo.LiveFeedItemVO">
+        SELECT
+            message_key AS messageKey,
+            message_id AS messageId,
+            ucp_id AS ucpId,
+            source_domain AS sourceDomain,
+            target_domain AS targetDomain,
+            stage_current AS currentStage,
+            overall_status AS status,
+            total_duration_ms AS durationMs,
+            CASE WHEN target_tx_hash IS NOT NULL THEN TRUE ELSE FALSE END AS enteredTargetExecution,
+            source_tx_hash AS sourceTxHash,
+            target_tx_hash AS targetTxHash,
+            DATE_FORMAT(first_seen_at, '%Y-%m-%dT%H:%i:%s') AS firstSeenAt
+        FROM relayer_message_lifecycle
+        <where>
+            <if test="query.status != null and query.status != ''">
+                AND overall_status = #{query.status}
+            </if>
+            <if test="query.sourceDomain != null and query.sourceDomain != ''">
+                AND source_domain = #{query.sourceDomain}
+            </if>
+            <if test="query.targetDomain != null and query.targetDomain != ''">
+                AND target_domain = #{query.targetDomain}
+            </if>
+        </where>
+        ORDER BY first_seen_at DESC
+        LIMIT #{query.offset}, #{query.size}
+    </select>
+
+    <select id="countLiveFeed" resultType="long">
+        SELECT COUNT(*)
+        FROM relayer_message_lifecycle
+        <where>
+            <if test="query.status != null and query.status != ''">
+                AND overall_status = #{query.status}
+            </if>
+            <if test="query.sourceDomain != null and query.sourceDomain != ''">
+                AND source_domain = #{query.sourceDomain}
+            </if>
+            <if test="query.targetDomain != null and query.targetDomain != ''">
+                AND target_domain = #{query.targetDomain}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,5562 @@
+{
+  "connection": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "database": "relayer",
+    "user": "root"
+  },
+  "tables": [
+    {
+      "tableName": "anchor_process",
+      "isHighlighted": true,
+      "rowCount": 9,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "链锚定/监听进度，可用于展示 relayer 在各链上的监听高度。",
+      "columns": [
+        {
+          "table_name": "anchor_process",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "task",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "tpbta_lane_key",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "block_height",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "block_timestamp",
+          "column_type": "timestamp(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "anchor_process",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "anchor_process",
+          "index_name": "blockchain_product",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "blockchain_product"
+        },
+        {
+          "table_name": "anchor_process",
+          "index_name": "blockchain_product",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "instance"
+        },
+        {
+          "table_name": "anchor_process",
+          "index_name": "blockchain_product",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "task"
+        },
+        {
+          "table_name": "anchor_process",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "auth_msg_archive",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "ucp_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "amclient_contract_address",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "msg_sender",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "protocol_type",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "trust_level",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "payload",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "process_state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "fail_count",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "ext",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "15"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "16"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "auth_msg_archive",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "auth_msg_archive",
+          "index_name": "ucp_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ucp_id"
+        }
+      ]
+    },
+    {
+      "tableName": "auth_msg_pool",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "认证消息池，承载 AM 层中间态。",
+      "columns": [
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "ucp_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "amclient_contract_address",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "msg_sender",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "protocol_type",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "trust_level",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "payload",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "process_state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "fail_count",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "ext",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "15"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "16"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_am_pool_peek",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "domain_name"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_am_pool_peek",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "trust_level"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_am_pool_peek",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_am_pool_peek",
+          "non_unique": "1",
+          "seq_in_index": "4",
+          "column_name": "fail_count"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_domainname_processstate",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "domain_name"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "idx_domainname_processstate",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "state",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "auth_msg_pool",
+          "index_name": "ucp_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ucp_id"
+        }
+      ]
+    },
+    {
+      "tableName": "bcdns_service",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "bcdns_service",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "owner_oid",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "type",
+          "column_type": "varchar(32)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "state",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "properties",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "bcdns_service",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "bcdns_service",
+          "index_name": "bcdns_network_id_domain_space",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain_space"
+        },
+        {
+          "table_name": "bcdns_service",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "biz_dt_task",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "scheduler"
+      ],
+      "semanticHint": "业务级调度任务。",
+      "columns": [
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "task_type",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "unique_key",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "ext",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "timeslice",
+          "column_type": "datetime(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "node_id"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "task_type"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "unique_key"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "uk_task_type_unique_key",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "task_type"
+        },
+        {
+          "table_name": "biz_dt_task",
+          "index_name": "uk_task_type_unique_key",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "unique_key"
+        }
+      ]
+    },
+    {
+      "tableName": "blockchain",
+      "isHighlighted": true,
+      "rowCount": 5,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "物理链注册表，通常承载 blockchainId、产品类型、链侧插件上下文与合约部署状态。",
+      "columns": [
+        {
+          "table_name": "blockchain",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "alias",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "description",
+          "column_type": "varchar(2096)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "properties",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "blockchain",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "blockchain",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "blockchain",
+          "index_name": "uk_instance",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "blockchain_id"
+        }
+      ]
+    },
+    {
+      "tableName": "blockchain_dt_task",
+      "isHighlighted": true,
+      "rowCount": 40,
+      "categories": [
+        "scheduler"
+      ],
+      "semanticHint": "区块链级调度任务，用于展示 relayer 当前有哪些链上任务在跑。",
+      "columns": [
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "task_type",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "ext",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "timeslice",
+          "column_type": "datetime(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "blockchain_dt_task",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "node_id"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "task_type"
+        },
+        {
+          "table_name": "blockchain_dt_task",
+          "index_name": "uk_task",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "blockchain_id"
+        }
+      ]
+    },
+    {
+      "tableName": "bta",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "channel_and_lane"
+      ],
+      "semanticHint": "BTA 主体信息，通道可验证锚点基础数据，若为空无法展示稳定的链路证明基础。",
+      "columns": [
+        {
+          "table_name": "bta",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "subject_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "ptc_oid",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "raw_bta",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "bta",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "bta",
+          "index_name": "bta_domain_version",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "bta",
+          "index_name": "bta_domain_version",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "subject_version"
+        },
+        {
+          "table_name": "bta",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "cross_chain_msg_acl",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "acl"
+      ],
+      "semanticHint": "跨链 ACL 授权规则，说明哪些 sender/receiver 域名和身份组合被允许。",
+      "columns": [
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "biz_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "owner_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "owner_identity",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "owner_identity_hex",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "grant_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "grant_identity",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "grant_identity_hex",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "is_deleted",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "11"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "biz_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "biz_id"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "exact_valid_rules",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "owner_domain"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "exact_valid_rules",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "owner_identity_hex"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "exact_valid_rules",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "grant_domain"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "exact_valid_rules",
+          "non_unique": "1",
+          "seq_in_index": "4",
+          "column_name": "grant_identity_hex"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "exact_valid_rules",
+          "non_unique": "1",
+          "seq_in_index": "5",
+          "column_name": "is_deleted"
+        },
+        {
+          "table_name": "cross_chain_msg_acl",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "crosschain_channel",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "channel_and_lane"
+      ],
+      "semanticHint": "跨链通道关系表，若为空说明域间路由/通道尚未真正建成。",
+      "columns": [
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "local_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "remote_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "relayer_node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "crosschain_channel",
+          "index_name": "cc_channel_domains",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "local_domain"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "index_name": "cc_channel_domains",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "remote_domain"
+        },
+        {
+          "table_name": "crosschain_channel",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "domain_cert",
+      "isHighlighted": true,
+      "rowCount": 5,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "逻辑域名与物理链实例映射，是 domain -> blockchainId 的第一来源。",
+      "columns": [
+        {
+          "table_name": "domain_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "subject_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "issuer_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "domain_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "domain_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "domain_cert",
+          "index_name": "domain",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "domain_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "domain_cert_application",
+      "isHighlighted": true,
+      "rowCount": 2,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "apply_receipt",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "state",
+          "column_type": "varchar(20)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "domain_cert_application",
+          "index_name": "domain",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "domain_cert_application",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "domain_space_cert",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "parent_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "owner_oid_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "description",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "domain_space_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "domain_space_cert",
+          "index_name": "domain_space",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain_space"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "index_name": "domain_space_cert_owner_oid_hex",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "owner_oid_hex"
+        },
+        {
+          "table_name": "domain_space_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "dt_active_node",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "dt_active_node",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "node_ip",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "last_active_time",
+          "column_type": "datetime(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "dt_active_node",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "dt_active_node",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "dt_active_node",
+          "index_name": "uk_node",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "node_id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_cert_application",
+      "isHighlighted": true,
+      "rowCount": 9,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "cert_type",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "raw_csr",
+          "column_type": "longblob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "receipt",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "state",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "index_name": "ebcdns_application_receipt_uindex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "receipt"
+        },
+        {
+          "table_name": "embedded_bcdns_cert_application",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_domain_cert",
+      "isHighlighted": true,
+      "rowCount": 7,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "subject_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "issuer_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "domain_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "index_name": "ebcdns_domain_cert_domain_uindex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_domain_router",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "dest_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "relayer_cert_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "relayer_cert",
+          "column_type": "longblob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "net_address_list",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "index_name": "ebcdns_domain_router_dest_domain",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "dest_domain"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_router",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_domain_space_cert",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "parent_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "owner_oid_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "description",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "domain_space_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "index_name": "ebcdns_domain_space_cert_owner_oid_hex_uindex",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "owner_oid_hex"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "index_name": "ebcdns_domain_space_uindex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "domain_space"
+        },
+        {
+          "table_name": "embedded_bcdns_domain_space_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_ptc_cert",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "cert_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "subject_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "issuer_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "raw_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "index_name": "ebcdns_ptc_uindex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "cert_id"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_ptc_trust_root",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "ptc_oid_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "latest_verify_anchor",
+          "column_type": "bigint unsigned",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "issuer_bcdns_domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "network_info",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "ptc_crosschain_cert",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "sign_algo",
+          "column_type": "varchar(32)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "sig",
+          "column_type": "blob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_ptc_trust_root",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_ptc_verify_anchor",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "ptc_oid_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "version_num",
+          "column_type": "bigint unsigned",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "anchor",
+          "column_type": "longblob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "index_name": "embedded_bcdns_ptc_va_uidx_owner_id_hex_version_num",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ptc_oid_hex"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "index_name": "embedded_bcdns_ptc_va_uidx_owner_id_hex_version_num",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "version_num"
+        },
+        {
+          "table_name": "embedded_bcdns_ptc_verify_anchor",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_relayer_cert",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "bcdns_and_cert"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "cert_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "subject_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "issuer_oid",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "raw_cert",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "index_name": "ebcdns_relayer_uindex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "cert_id"
+        },
+        {
+          "table_name": "embedded_bcdns_relayer_cert",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "embedded_bcdns_tpbta",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "channel_and_lane"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "bta_subject_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "sender_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "sender_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "receiver_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "receiver_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "tpbta_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "ptc_oid_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "ptc_verify_anchor_version",
+          "column_type": "bigint unsigned",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "raw_tpbta",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "13"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "embedded_bcdns_tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "sender_domain"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "embedded_bcdns_tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "sender_id"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "embedded_bcdns_tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "receiver_domain"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "embedded_bcdns_tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "4",
+          "column_name": "receiver_id"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "embedded_bcdns_tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "5",
+          "column_name": "tpbta_version"
+        },
+        {
+          "table_name": "embedded_bcdns_tpbta",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "mark_dt_task",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "scheduler"
+      ],
+      "semanticHint": "任务标记/完成态记录。",
+      "columns": [
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "task_type",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "unique_key",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "state",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "end_time",
+          "column_type": "datetime(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx1",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "task_type"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx1",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "unique_key"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx1",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "node_id"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx2",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "state"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx2",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "task_type"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "mark_dt_task_idx2",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "node_id"
+        },
+        {
+          "table_name": "mark_dt_task",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "plugin_server_objects",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "插件服务节点注册表，可用于页面展示 plugin-server 地址、服务域名与支持产品。",
+      "columns": [
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "ps_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "address",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "state",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "products_supported",
+          "column_type": "text",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "domains_serving",
+          "column_type": "text",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "properties",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "plugin_server_objects",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "plugin_server_objects",
+          "index_name": "ps_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ps_id"
+        }
+      ]
+    },
+    {
+      "tableName": "ptc_service",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "PTC 服务注册表，可展示 PTC 服务类型、状态与配置。",
+      "columns": [
+        {
+          "table_name": "ptc_service",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "service_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "type",
+          "column_type": "varchar(32)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "owner_id_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "issuer_bcdns_domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "state",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "ptc_cert",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "client_config",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "ptc_service",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "ptc_service",
+          "index_name": "owner_id_hex",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "owner_id_hex"
+        },
+        {
+          "table_name": "ptc_service",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "ptc_service",
+          "index_name": "ptc_service_state_idx",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "state"
+        },
+        {
+          "table_name": "ptc_service",
+          "index_name": "service_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "service_id"
+        }
+      ]
+    },
+    {
+      "tableName": "ptc_trust_root",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "PTC 信任根。",
+      "columns": [
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "ptc_service_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "owner_id_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "latest_verify_anchor",
+          "column_type": "bigint unsigned",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "issuer_bcdns_domain_space",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "network_info",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "ptc_crosschain_cert",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "sign_algo",
+          "column_type": "varchar(32)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "sig",
+          "column_type": "blob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "ptc_trust_root",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "11"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "ptc_trust_root",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "ptc_verify_anchor",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "PTC 验证锚点版本。",
+      "columns": [
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "ptc_service_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "owner_id_hex",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "version_num",
+          "column_type": "bigint unsigned",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "anchor",
+          "column_type": "longblob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "ptc_verify_anchor",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "index_name": "ptc_va_uidx_owner_id_hex_version_num",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "owner_id_hex"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "index_name": "ptc_va_uidx_owner_id_hex_version_num",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "version_num"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "index_name": "ptc_va_uidx_ptc_service_id_version_num",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ptc_service_id"
+        },
+        {
+          "table_name": "ptc_verify_anchor",
+          "index_name": "ptc_va_uidx_ptc_service_id_version_num",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "version_num"
+        }
+      ]
+    },
+    {
+      "tableName": "relayer_network",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "relayer_network",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "network_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "sync_state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "relayer_network",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "7"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "relayer_network",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "relayer_network",
+          "index_name": "uk_item",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "network_id"
+        },
+        {
+          "table_name": "relayer_network",
+          "index_name": "uk_item",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "relayer_network",
+          "index_name": "uk_item",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "node_id"
+        }
+      ]
+    },
+    {
+      "tableName": "relayer_node",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "relayer_node",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "node_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "relayer_cert_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "node_crosschain_cert",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "node_sig_algo",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "domains",
+          "column_type": "varchar(2048)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "endpoints",
+          "column_type": "varchar(1024)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "blockchain_content",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "properties",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "relayer_node",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "11"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "relayer_node",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "relayer_node",
+          "index_name": "uk_relayer_node",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "node_id"
+        }
+      ]
+    },
+    {
+      "tableName": "reliable_crosschain_msg_pool",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "可靠重试层消息池，适合展示重试、补偿、失败原因。",
+      "columns": [
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "sender_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "sender_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "receiver_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "receiver_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "nonce",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "tx_timestamp",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "raw_tx",
+          "column_type": "blob",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "status",
+          "column_type": "varchar(32)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "original_hash",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "current_hash",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "error_msg",
+          "column_type": "varchar(256)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "retry_time",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "15"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "idempotent_info",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "sender_domain_name"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "idempotent_info",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "sender_identity"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "idempotent_info",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "receiver_domain_name"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "idempotent_info",
+          "non_unique": "0",
+          "seq_in_index": "4",
+          "column_name": "receiver_identity"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "idempotent_info",
+          "non_unique": "0",
+          "seq_in_index": "5",
+          "column_name": "nonce"
+        },
+        {
+          "table_name": "reliable_crosschain_msg_pool",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "sdp_msg_archive",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "auth_msg_id",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "message_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "sender_blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "sender_instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "sender_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "sender_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "sender_amclient_contract",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "receiver_blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "receiver_instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "receiver_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "receiver_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "receiver_amclient_contract",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "msg_sequence",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "15"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "atomic_flag",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "16"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "nonce",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "17"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "timeout_measure",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "18"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "timeout",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "19"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "process_state",
+          "column_type": "varchar(32)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "20"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "tx_hash",
+          "column_type": "varchar(80)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "21"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "tx_success",
+          "column_type": "tinyint(1)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "22"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "tx_fail_reason",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "23"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "24"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "25"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "sdp_msg_archive",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "sdp_msg_archive",
+          "index_name": "sdp_archive_auth_msg_id_idx",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "auth_msg_id"
+        }
+      ]
+    },
+    {
+      "tableName": "sdp_msg_pool",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "SDP 业务消息池，最接近前端要展示的业务消息生命周期。",
+      "columns": [
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "auth_msg_id",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "message_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "sender_blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "sender_instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "sender_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "sender_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "sender_amclient_contract",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "receiver_blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "receiver_instance",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "receiver_domain_name",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "receiver_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "receiver_amclient_contract",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "msg_sequence",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "15"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "atomic_flag",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "16"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "nonce",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "17"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "timeout_measure",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "18"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "timeout",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "19"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "process_state",
+          "column_type": "varchar(32)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "20"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "tx_hash",
+          "column_type": "varchar(80)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "21"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "tx_success",
+          "column_type": "tinyint(1)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "22"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "tx_fail_reason",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "23"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "24"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "25"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "sender_domain_name"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "sender_identity"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "receiver_domain_name"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "4",
+          "column_name": "receiver_identity"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "5",
+          "column_name": "nonce"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_amsq_idempotent_info",
+          "non_unique": "1",
+          "seq_in_index": "6",
+          "column_name": "msg_sequence"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_message_id",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "message_id"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_queue_tx_hash",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "tx_hash"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_receiverinstance_processstate_receiverblockchainproduct",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "receiver_instance"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_receiverinstance_processstate_receiverblockchainproduct",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_receiverinstance_processstate_receiverblockchainproduct",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "receiver_blockchain_product"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_sender_and_state",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "sender_blockchain_product"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_sender_and_state",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "sender_instance"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "idx_sender_and_state",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "state",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "sdp_msg_pool",
+          "index_name": "uk_auth_msg_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "auth_msg_id"
+        }
+      ]
+    },
+    {
+      "tableName": "sdp_nonce_record",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "message_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "sender_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "sender_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "receiver_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "receiver_identity",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "nonce",
+          "column_type": "bigint",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "hash_val",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "10"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "hash_val",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "hash_val"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_channel",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "sender_domain"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_channel",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "sender_identity"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_channel",
+          "non_unique": "1",
+          "seq_in_index": "3",
+          "column_name": "receiver_domain"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_channel",
+          "non_unique": "1",
+          "seq_in_index": "4",
+          "column_name": "receiver_identity"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_channel",
+          "non_unique": "1",
+          "seq_in_index": "5",
+          "column_name": "nonce"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "idx_message_id_nonce",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "message_id"
+        },
+        {
+          "table_name": "sdp_nonce_record",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "system_config",
+      "isHighlighted": true,
+      "rowCount": 1,
+      "categories": [
+        "chain_info"
+      ],
+      "semanticHint": "待人工补充语义。",
+      "columns": [
+        {
+          "table_name": "system_config",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "system_config",
+          "column_name": "conf_key",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "system_config",
+          "column_name": "conf_value",
+          "column_type": "varchar(15000)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "system_config",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "system_config",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "5"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "system_config",
+          "index_name": "conf_key",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "conf_key"
+        },
+        {
+          "table_name": "system_config",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        }
+      ]
+    },
+    {
+      "tableName": "tpbta",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "channel_and_lane"
+      ],
+      "semanticHint": "带 PTC 语义的 TpBTA 数据，常用于 lane 与验证锚点绑定。",
+      "columns": [
+        {
+          "table_name": "tpbta",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "ptc_service_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "bta_subject_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "sender_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "sender_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "receiver_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "receiver_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "tpbta_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "ptc_verify_anchor_version",
+          "column_type": "bigint unsigned",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "raw_tpbta",
+          "column_type": "blob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "tpbta",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "15"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "tpbta",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "tpbta",
+          "index_name": "tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "sender_domain"
+        },
+        {
+          "table_name": "tpbta",
+          "index_name": "tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "sender_id"
+        },
+        {
+          "table_name": "tpbta",
+          "index_name": "tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "receiver_domain"
+        },
+        {
+          "table_name": "tpbta",
+          "index_name": "tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "4",
+          "column_name": "receiver_id"
+        },
+        {
+          "table_name": "tpbta",
+          "index_name": "tpbta_unique_key_crosschain_lane_and_version",
+          "non_unique": "0",
+          "seq_in_index": "5",
+          "column_name": "tpbta_version"
+        }
+      ]
+    },
+    {
+      "tableName": "ucp_pool",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "message_pool"
+      ],
+      "semanticHint": "统一跨链包池，可视为统一消息/统一证明承载层。",
+      "columns": [
+        {
+          "table_name": "ucp_pool",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "ucp_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "UNI",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "src_domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "tpbta_lane_key",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "tpbta_version",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "blockhash",
+          "column_type": "varchar(66)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "txhash",
+          "column_type": "varchar(66)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "ledger_time",
+          "column_type": "timestamp(3)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "udag_path",
+          "column_type": "varchar(1024)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "protocol_type",
+          "column_type": "int",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "13"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "raw_message",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "14"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "ptc_oid",
+          "column_type": "varchar(255)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "15"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "tp_proof",
+          "column_type": "mediumblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "16"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "from_network",
+          "column_type": "tinyint(1)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "17"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "relayer_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "18"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "process_state",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "19"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "20"
+        },
+        {
+          "table_name": "ucp_pool",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "21"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "ucp_pool",
+          "index_name": "idx_srcdomain_processstate",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "src_domain"
+        },
+        {
+          "table_name": "ucp_pool",
+          "index_name": "idx_srcdomain_processstate",
+          "non_unique": "1",
+          "seq_in_index": "2",
+          "column_name": "process_state"
+        },
+        {
+          "table_name": "ucp_pool",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "ucp_pool",
+          "index_name": "ucp_id",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ucp_id"
+        },
+        {
+          "table_name": "ucp_pool",
+          "index_name": "ucp_state",
+          "non_unique": "1",
+          "seq_in_index": "1",
+          "column_name": "process_state"
+        }
+      ]
+    },
+    {
+      "tableName": "validated_consensus_state",
+      "isHighlighted": true,
+      "rowCount": 0,
+      "categories": [
+        "ptc_and_proof"
+      ],
+      "semanticHint": "经过验证的共识状态，用于证明链上状态可被 PTC/Relayer 信任。",
+      "columns": [
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "id",
+          "column_type": "int",
+          "is_nullable": "NO",
+          "column_key": "PRI",
+          "extra": "auto_increment",
+          "column_comment": "",
+          "ordinal_position": "1"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "blockchain_product",
+          "column_type": "varchar(64)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "2"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "blockchain_id",
+          "column_type": "varchar(128)",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "3"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "domain",
+          "column_type": "varchar(128)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "4"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "ptc_service_id",
+          "column_type": "varchar(64)",
+          "is_nullable": "NO",
+          "column_key": "MUL",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "5"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "tpbta_lane_key",
+          "column_type": "varchar(255)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "6"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "height",
+          "column_type": "bigint unsigned",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "7"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "hash",
+          "column_type": "varchar(66)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "8"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "parent_hash",
+          "column_type": "varchar(66)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "9"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "state_timestamp",
+          "column_type": "timestamp(3)",
+          "is_nullable": "NO",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "10"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "raw_vcs",
+          "column_type": "longblob",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "",
+          "column_comment": "",
+          "ordinal_position": "11"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "gmt_create",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "12"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "column_name": "gmt_modified",
+          "column_type": "datetime",
+          "is_nullable": "YES",
+          "column_key": "",
+          "extra": "DEFAULT_GENERATED",
+          "column_comment": "",
+          "ordinal_position": "13"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "PRIMARY",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "id"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_hash",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ptc_service_id"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_hash",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_hash",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "tpbta_lane_key"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_hash",
+          "non_unique": "0",
+          "seq_in_index": "4",
+          "column_name": "hash"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_height",
+          "non_unique": "0",
+          "seq_in_index": "1",
+          "column_name": "ptc_service_id"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_height",
+          "non_unique": "0",
+          "seq_in_index": "2",
+          "column_name": "domain"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_height",
+          "non_unique": "0",
+          "seq_in_index": "3",
+          "column_name": "tpbta_lane_key"
+        },
+        {
+          "table_name": "validated_consensus_state",
+          "index_name": "vcs_uidx_domain_height",
+          "non_unique": "0",
+          "seq_in_index": "4",
+          "column_name": "height"
+        }
+      ]
+    }
+  ]
+}

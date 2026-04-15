@@ -1,0 +1,31 @@
+{
+  "name": "relayer-demo-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode live",
+    "dev:mock": "vite --mode mock",
+    "dev:live": "vite --mode live",
+    "build": "vue-tsc -b && vite build",
+    "build:mock": "vue-tsc -b && vite build --mode mock",
+    "build:live": "vue-tsc -b && vite build --mode live",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "echarts": "^5.5.1",
+    "element-plus": "^2.8.4",
+    "vue": "^3.5.9",
+    "vue-echarts": "^7.0.3",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@vue/tsconfig": "^0.5.1",
+    "@types/node": "^22.7.4",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8",
+    "vue-tsc": "^2.1.6"
+  }
+}

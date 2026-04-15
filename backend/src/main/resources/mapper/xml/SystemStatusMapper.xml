@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.relayer.mapper.SystemStatusMapper">
+
+    <select id="selectPluginServers" resultType="map">
+        SELECT
+            ps_id AS psId,
+            address,
+            state,
+            products_supported AS productsSupported,
+            domains_serving AS domainsServing
+        FROM plugin_server_objects
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectLatestAnchorRuntime" resultType="map">
+        SELECT
+            instance AS blockchainId,
+            task,
+            MAX(block_height) AS blockHeight
+        FROM anchor_process
+        WHERE instance IN ('eth01.id', 'eth02.id')
+        GROUP BY instance, task
+        ORDER BY instance, task
+    </select>
+
+    <select id="selectBoundChains" resultType="map">
+        SELECT DISTINCT
+            instance AS blockchainId
+        FROM domain_cert
+        WHERE domain IN ('testdomain1', 'testdomain2')
+        ORDER BY instance
+    </select>
+
+    <select id="countActiveNodes" resultType="int">
+        SELECT COUNT(*)
+        FROM dt_active_node
+        WHERE state = 'online'
+    </select>
+
+    <select id="countBlockchainTasks" resultType="int">
+        SELECT COUNT(*)
+        FROM blockchain_dt_task
+    </select>
+</mapper>

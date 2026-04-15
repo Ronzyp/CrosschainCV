@@ -1,0 +1,239 @@
+{
+  "generatedFrom": "relayer schema explorer",
+  "fieldMappings": {
+    "systemStatus.relayerActiveNodes": [
+      {
+        "table": "dt_active_node",
+        "field": "node_id"
+      },
+      {
+        "table": "dt_active_node",
+        "field": "state"
+      }
+    ],
+    "systemStatus.pluginServer": [
+      {
+        "table": "plugin_server_objects",
+        "field": "ps_id"
+      },
+      {
+        "table": "plugin_server_objects",
+        "field": "address"
+      },
+      {
+        "table": "plugin_server_objects",
+        "field": "state"
+      }
+    ],
+    "systemStatus.chainAnchorStatus": [
+      {
+        "table": "blockchain",
+        "field": "blockchain_id"
+      },
+      {
+        "table": "anchor_process",
+        "field": "block_height"
+      },
+      {
+        "table": "anchor_process",
+        "field": "task"
+      }
+    ],
+    "overview.connectedPhysicalChains": [
+      {
+        "table": "blockchain",
+        "field": "blockchain_id"
+      }
+    ],
+    "overview.connectedDomains": [
+      {
+        "table": "domain_cert",
+        "field": "domain"
+      },
+      {
+        "table": "domain_cert",
+        "field": "instance"
+      }
+    ],
+    "overview.messageTotal": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "message_id"
+      },
+      {
+        "table": "sdp_msg_archive",
+        "field": "message_id"
+      },
+      {
+        "table": "ucp_pool",
+        "field": "ucp_id"
+      }
+    ],
+    "overview.liveFeed": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "message_id"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "sender_domain_name"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "receiver_domain_name"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "process_state"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "tx_hash"
+      },
+      {
+        "table": "ucp_pool",
+        "field": "ucp_id"
+      },
+      {
+        "table": "auth_msg_pool",
+        "field": "ucp_id"
+      }
+    ],
+    "trace.sourceTxHash": [
+      {
+        "table": "ucp_pool",
+        "field": "txhash"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "tx_hash"
+      }
+    ],
+    "trace.sourceBlockHeight": [
+      {
+        "table": "anchor_process",
+        "field": "block_height"
+      }
+    ],
+    "trace.proofPayload": [
+      {
+        "table": "ucp_pool",
+        "field": "tp_proof"
+      },
+      {
+        "table": "validated_consensus_state",
+        "field": "raw_vcs"
+      }
+    ],
+    "trace.ptcResult": [
+      {
+        "table": "ptc_service",
+        "field": "service_id"
+      },
+      {
+        "table": "ptc_verify_anchor",
+        "field": "version_num"
+      }
+    ],
+    "trace.targetExecution": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "tx_success"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "tx_fail_reason"
+      },
+      {
+        "table": "reliable_crosschain_msg_pool",
+        "field": "status"
+      },
+      {
+        "table": "reliable_crosschain_msg_pool",
+        "field": "error_msg"
+      }
+    ],
+    "analytics.chainHeatmap": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "sender_blockchain_product"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "receiver_blockchain_product"
+      },
+      {
+        "table": "domain_cert",
+        "field": "instance"
+      }
+    ],
+    "analytics.domainHeatmap": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "sender_domain_name"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "receiver_domain_name"
+      },
+      {
+        "table": "cross_chain_msg_acl",
+        "field": "owner_domain"
+      },
+      {
+        "table": "cross_chain_msg_acl",
+        "field": "grant_domain"
+      }
+    ],
+    "analytics.appHeatmap": [
+      {
+        "table": "sdp_msg_pool",
+        "field": "sender_identity"
+      },
+      {
+        "table": "sdp_msg_pool",
+        "field": "receiver_identity"
+      },
+      {
+        "table": "cross_chain_msg_acl",
+        "field": "owner_identity"
+      },
+      {
+        "table": "cross_chain_msg_acl",
+        "field": "grant_identity"
+      }
+    ]
+  },
+  "missingCapabilities": [
+    {
+      "layer": "通道层",
+      "severity": "high",
+      "reason": "crosschain_channel 为空，无法证明 testdomain1/testdomain2 已形成可运行的 relayer 通道。"
+    },
+    {
+      "layer": "证明锚点层",
+      "severity": "high",
+      "reason": "BTA/TpBTA 为空，前端无法稳定展示 lane、锚点版本、PTC 绑定关系。"
+    },
+    {
+      "layer": "统一消息层",
+      "severity": "high",
+      "reason": "ucp_pool 为空，无法从真实库中还原 unified cross-chain package / unified proof 生命周期。"
+    },
+    {
+      "layer": "业务消息层",
+      "severity": "high",
+      "reason": "sdp_msg_pool/sdp_msg_archive 为空，无法直接做 live feed、trace、heatmap。"
+    },
+    {
+      "layer": "认证消息层",
+      "severity": "medium",
+      "reason": "auth_msg 池为空，AM 处理细节与中间态无法回放。"
+    },
+    {
+      "layer": "PTC 验证结果层",
+      "severity": "medium",
+      "reason": "validated_consensus_state 为空，说明当前未沉淀已验证共识状态，proof 展示需要额外缓存表。"
+    }
+  ]
+}

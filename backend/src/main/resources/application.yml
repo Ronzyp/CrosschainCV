@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:18081}
+
+spring:
+  datasource:
+    url: jdbc:mysql://${RELAYER_DB_HOST:127.0.0.1}:${RELAYER_DB_PORT:3306}/${RELAYER_DB_NAME:relayer}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: ${RELAYER_DB_USER:root}
+    password: ${RELAYER_DB_PASSWORD:change_me}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  mapper-locations: classpath*:mapper/xml/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  relayer-admin:
+    host: ${RELAYER_ADMIN_HOST:127.0.0.1}
+    port: ${RELAYER_ADMIN_PORT:8088}
+  ethereum-rpc:
+    default: ${ETHEREUM_RPC:127.0.0.1:32002}
+  jobs:
+    enabled: false
+    lifecycle-materialize-cron: "0 */2 * * * *"
+    analytics-rollup-cron: "0 */5 * * * *"
+    chain-event-backfill-cron: "0 */1 * * * *"

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.relayer.mapper.AnalyticsMapper">
+
+    <select id="selectHeatmapCells" resultType="map">
+        SELECT
+            source_key AS sourceKey,
+            target_key AS targetKey,
+            SUM(total_count) AS totalCount,
+            COALESCE(ROUND(SUM(success_count) / NULLIF(SUM(total_count), 0), 4), 0) AS successRate,
+            COALESCE(ROUND(AVG(avg_latency_ms), 2), 0) AS avgLatencyMs,
+            DATE_FORMAT(MAX(latest_message_time), '%Y-%m-%dT%H:%i:%s') AS latestTime
+        FROM relayer_analytics_hourly
+        WHERE agg_level = #{query.level}
+        <if test="query.from != null and query.from != ''">
+            AND stat_hour <![CDATA[>=]]> #{query.from}
+        </if>
+        <if test="query.to != null and query.to != ''">
+            AND stat_hour <![CDATA[<=]]> #{query.to}
+        </if>
+        GROUP BY source_key, target_key
+        ORDER BY source_key, target_key
+    </select>
+
+    <select id="selectLifecycleRoutes" resultType="map">
+        SELECT
+            message_key AS messageKey,
+            source_domain AS sourceDomain,
+            target_domain AS targetDomain,
+            source_blockchain_id AS sourceBlockchainId,
+            target_blockchain_id AS targetBlockchainId,
+            source_contract AS sourceApp,
+            target_contract AS targetApp,
+            overall_status AS overallStatus,
+            total_duration_ms AS totalDurationMs,
+            DATE_FORMAT(first_seen_at, '%Y-%m-%d %H:%i:%s') AS eventTime
+        FROM relayer_message_lifecycle
+        <where>
+            <if test="query.from != null and query.from != ''">
+                AND first_seen_at <![CDATA[>=]]> #{query.from}
+            </if>
+            <if test="query.to != null and query.to != ''">
+                AND first_seen_at <![CDATA[<=]]> #{query.to}
+            </if>
+        </where>
+        ORDER BY first_seen_at DESC, id DESC
+    </select>
+
+    <select id="selectSdpArchiveRoutes" resultType="map">
+        SELECT
+            CONCAT('sdp-archive|', id) AS messageKey,
+            COALESCE(message_id, CONCAT('sdp-archive|', id)) AS messageId,
+            sender_domain_name AS sourceDomain,
+            receiver_domain_name AS targetDomain,
+            sender_instance AS sourceBlockchainId,
+            receiver_instance AS targetBlockchainId,
+            sender_identity AS sourceApp,
+            receiver_identity AS targetApp,
+            CASE
+                WHEN tx_success = 1 OR process_state = 'tx_success' THEN 'SUCCESS'
+                WHEN tx_success = 0 OR process_state IN ('tx_failed', 'failed') THEN 'FAILED'
+                ELSE 'PROCESSING'
+            END AS overallStatus,
+            GREATEST(TIMESTAMPDIFF(MICROSECOND, gmt_create, COALESCE(gmt_modified, gmt_create)) / 1000, 0) AS totalDurationMs,
+            DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') AS eventTime
+        FROM sdp_msg_archive
+        <where>
+            <if test="query.from != null and query.from != ''">
+                AND gmt_create <![CDATA[>=]]> #{query.from}
+            </if>
+            <if test="query.to != null and query.to != ''">
+                AND gmt_create <![CDATA[<=]]> #{query.to}
+            </if>
+        </where>
+        ORDER BY gmt_create DESC, id DESC
+    </select>
+
+    <select id="selectSdpRoutes" resultType="map">
+        SELECT
+            id,
+            message_id AS messageId,
+            sender_domain_name AS sourceDomain,
+            receiver_domain_name AS targetDomain,
+            sender_instance AS sourceBlockchainId,
+            receiver_instance AS targetBlockchainId,
+            sender_identity AS sourceApp,
+            receiver_identity AS targetApp,
+            process_state AS overallStatus,
+            0 AS totalDurationMs,
+            DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') AS eventTime
+        FROM sdp_msg_pool
+        <where>
+            <if test="query.from != null and query.from != ''">
+                AND gmt_create <![CDATA[>=]]> #{query.from}
+            </if>
+            <if test="query.to != null and query.to != ''">
+                AND gmt_create <![CDATA[<=]]> #{query.to}
+            </if>
+        </where>
+        ORDER BY gmt_create DESC, id DESC
+    </select>
+</mapper>

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.relayer.mapper.TraceMapper">
+
+    <select id="selectLifecycleByMessageId" resultType="map">
+        SELECT
+            message_key AS messageKey,
+            message_id AS messageId,
+            ucp_id AS ucpId,
+            source_domain AS sourceDomain,
+            source_blockchain_id AS sourceBlockchainId,
+            source_tx_hash AS sourceTxHash,
+            source_block_height AS sourceBlockHeight,
+            source_contract AS sourceContract,
+            target_domain AS targetDomain,
+            target_blockchain_id AS targetBlockchainId,
+            target_contract AS targetContract,
+            target_tx_hash AS targetTxHash,
+            overall_status AS overallStatus,
+            stage_status AS stageStatus,
+            total_duration_ms AS totalDurationMs,
+            proof_duration_ms AS proofDurationMs,
+            ptc_duration_ms AS ptcDurationMs,
+            ptc_service_id AS ptcServiceId,
+            ptc_verify_anchor_version AS ptcVerifyAnchorVersion,
+            source_receipt_json AS sourceReceiptJson,
+            source_event_json AS sourceEventJson,
+            source_proof_json AS sourceProofJson,
+            ucp_payload_json AS ucpPayloadJson,
+            ptc_response_json AS ptcResponseJson,
+            target_receipt_json AS targetReceiptJson,
+            DATE_FORMAT(first_seen_at, '%Y-%m-%dT%H:%i:%s') AS firstSeenAt
+        FROM relayer_message_lifecycle
+        WHERE message_id = #{messageId}
+           OR ucp_id = #{messageId}
+           OR message_key = #{messageId}
+        LIMIT 1
+    </select>
+
+    <select id="selectStageEvents" resultType="map">
+        SELECT
+            stage_code AS stageCode,
+            stage_name AS stageName,
+            stage_order AS stageOrder,
+            status,
+            duration_ms AS durationMs,
+            DATE_FORMAT(started_at, '%Y-%m-%dT%H:%i:%s') AS startedAt,
+            DATE_FORMAT(ended_at, '%Y-%m-%dT%H:%i:%s') AS endedAt,
+            relayer_action AS relayerAction,
+            error_message AS errorMessage,
+            detail_json AS detailJson
+        FROM relayer_message_stage_event
+        WHERE message_key = #{messageKey}
+        ORDER BY stage_order ASC, id ASC
+    </select>
+
+    <select id="selectAclFallbackRecord" resultType="map">
+        SELECT
+            owner_domain AS ownerDomain,
+            grant_domain AS grantDomain,
+            owner_identity AS ownerIdentity,
+            grant_identity AS grantIdentity,
+            DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate
+        FROM cross_chain_msg_acl
+        WHERE is_deleted = 0
+          AND owner_domain = #{targetDomain}
+          AND grant_domain = #{sourceDomain}
+          AND DATE_FORMAT(gmt_create, '%Y-%m-%d %H:%i:%s') = #{gmtCreate}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectArchiveTraceByMessageId" resultType="map">
+        SELECT
+            s.id,
+            s.auth_msg_id AS authMsgId,
+            s.version,
+            s.message_id AS messageId,
+            s.sender_blockchain_product AS sourceBlockchainProduct,
+            s.sender_instance AS sourceBlockchainId,
+            s.sender_domain_name AS sourceDomain,
+            s.sender_identity AS sourceIdentity,
+            s.sender_amclient_contract AS sourceContract,
+            s.receiver_blockchain_product AS targetBlockchainProduct,
+            s.receiver_instance AS targetBlockchainId,
+            s.receiver_domain_name AS targetDomain,
+            s.receiver_identity AS targetIdentity,
+            s.receiver_amclient_contract AS targetContract,
+            s.msg_sequence AS msgSequence,
+            s.atomic_flag AS atomicFlag,
+            s.nonce,
+            s.timeout_measure AS timeoutMeasure,
+            s.timeout,
+            s.process_state AS processState,
+            s.tx_hash AS targetTxHash,
+            s.tx_success AS txSuccess,
+            s.tx_fail_reason AS txFailReason,
+            DATE_FORMAT(s.gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate,
+            DATE_FORMAT(s.gmt_modified, '%Y-%m-%d %H:%i:%s') AS gmtModified,
+            GREATEST(TIMESTAMPDIFF(MICROSECOND, s.gmt_create, COALESCE(s.gmt_modified, s.gmt_create)) / 1000, 0) AS totalDurationMs,
+            a.ucp_id AS ucpId,
+            a.blockchain_id AS authBlockchainId,
+            a.domain_name AS authDomainName,
+            a.amclient_contract_address AS authAmClientContractAddress,
+            a.msg_sender AS authMsgSender,
+            a.process_state AS authProcessState,
+            DATE_FORMAT(a.gmt_create, '%Y-%m-%d %H:%i:%s') AS authCreatedAt,
+            DATE_FORMAT(a.gmt_modified, '%Y-%m-%d %H:%i:%s') AS authModifiedAt,
+            u.version AS ucpVersion,
+            u.blockchain_id AS ucpBlockchainId,
+            u.src_domain AS ucpSrcDomain,
+            u.tpbta_lane_key AS ucpTpbtaLaneKey,
+            u.tpbta_version AS ucpTpbtaVersion,
+            u.blockhash AS ucpBlockHash,
+            u.txhash AS sourceTxHash,
+            DATE_FORMAT(u.ledger_time, '%Y-%m-%d %H:%i:%s') AS ledgerTime,
+            u.protocol_type AS ucpProtocolType,
+            u.ptc_oid AS ucpPtcOid,
+            u.process_state AS ucpProcessState,
+            DATE_FORMAT(u.gmt_create, '%Y-%m-%d %H:%i:%s') AS ucpCreatedAt,
+            DATE_FORMAT(u.gmt_modified, '%Y-%m-%d %H:%i:%s') AS ucpModifiedAt
+        FROM sdp_msg_archive s
+        LEFT JOIN auth_msg_archive a ON a.id = s.auth_msg_id
+        LEFT JOIN ucp_pool u ON u.ucp_id = a.ucp_id
+        WHERE s.message_id = #{messageId}
+           OR a.ucp_id = #{messageId}
+           OR s.tx_hash = #{messageId}
+           OR CONCAT('sdp-archive|', s.id) = #{messageId}
+        ORDER BY s.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectArchiveTraceById" resultType="map">
+        SELECT
+            s.id,
+            s.auth_msg_id AS authMsgId,
+            s.version,
+            s.message_id AS messageId,
+            s.sender_blockchain_product AS sourceBlockchainProduct,
+            s.sender_instance AS sourceBlockchainId,
+            s.sender_domain_name AS sourceDomain,
+            s.sender_identity AS sourceIdentity,
+            s.sender_amclient_contract AS sourceContract,
+            s.receiver_blockchain_product AS targetBlockchainProduct,
+            s.receiver_instance AS targetBlockchainId,
+            s.receiver_domain_name AS targetDomain,
+            s.receiver_identity AS targetIdentity,
+            s.receiver_amclient_contract AS targetContract,
+            s.msg_sequence AS msgSequence,
+            s.atomic_flag AS atomicFlag,
+            s.nonce,
+            s.timeout_measure AS timeoutMeasure,
+            s.timeout,
+            s.process_state AS processState,
+            s.tx_hash AS targetTxHash,
+            s.tx_success AS txSuccess,
+            s.tx_fail_reason AS txFailReason,
+            DATE_FORMAT(s.gmt_create, '%Y-%m-%d %H:%i:%s') AS gmtCreate,
+            DATE_FORMAT(s.gmt_modified, '%Y-%m-%d %H:%i:%s') AS gmtModified,
+            GREATEST(TIMESTAMPDIFF(MICROSECOND, s.gmt_create, COALESCE(s.gmt_modified, s.gmt_create)) / 1000, 0) AS totalDurationMs,
+            a.ucp_id AS ucpId,
+            a.blockchain_id AS authBlockchainId,
+            a.domain_name AS authDomainName,
+            a.amclient_contract_address AS authAmClientContractAddress,
+            a.msg_sender AS authMsgSender,
+            a.process_state AS authProcessState,
+            DATE_FORMAT(a.gmt_create, '%Y-%m-%d %H:%i:%s') AS authCreatedAt,
+            DATE_FORMAT(a.gmt_modified, '%Y-%m-%d %H:%i:%s') AS authModifiedAt,
+            u.version AS ucpVersion,
+            u.blockchain_id AS ucpBlockchainId,
+            u.src_domain AS ucpSrcDomain,
+            u.tpbta_lane_key AS ucpTpbtaLaneKey,
+            u.tpbta_version AS ucpTpbtaVersion,
+            u.blockhash AS ucpBlockHash,
+            u.txhash AS sourceTxHash,
+            DATE_FORMAT(u.ledger_time, '%Y-%m-%d %H:%i:%s') AS ledgerTime,
+            u.protocol_type AS ucpProtocolType,
+            u.ptc_oid AS ucpPtcOid,
+            u.process_state AS ucpProcessState,
+            DATE_FORMAT(u.gmt_create, '%Y-%m-%d %H:%i:%s') AS ucpCreatedAt,
+            DATE_FORMAT(u.gmt_modified, '%Y-%m-%d %H:%i:%s') AS ucpModifiedAt
+        FROM sdp_msg_archive s
+        LEFT JOIN auth_msg_archive a ON a.id = s.auth_msg_id
+        LEFT JOIN ucp_pool u ON u.ucp_id = a.ucp_id
+        WHERE s.id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectProtocolRawData" resultType="map">
+        SELECT
+            u.id                                                      AS ucpPoolId,
+            u.ucp_id                                                  AS ucpId,
+            u.src_domain                                              AS ucpSrcDomain,
+            u.dst_domain                                              AS ucpDstDomain,
+            u.ucp_version                                             AS ucpVersion,
+            CAST(u.ucp_raw                  AS CHAR)                  AS ucpRawHex,
+            CAST(u.payload_raw              AS CHAR)                  AS ucpPayloadHex,
+
+            a.id                                                      AS authMsgPoolId,
+            a.auth_msg_id                                             AS authMsgId,
+            CAST(a.auth_msg_raw             AS CHAR)                  AS authMsgRawHex,
+            CAST(a.proof_raw                AS CHAR)                  AS proofRawHex,
+            a.ptc_service_id                                          AS authPtcServiceId,
+            DATE_FORMAT(a.gmt_create, '%Y-%m-%dT%H:%i:%s')           AS authCreatedAt,
+
+            s.id                                                      AS sdpMsgPoolId,
+            s.sdp_msg_id                                              AS sdpMsgId,
+            CAST(s.sdp_msg_raw              AS CHAR)                  AS sdpRawHex,
+            s.target_domain                                           AS sdpTargetDomain,
+            s.process_state                                           AS sdpProcessState,
+            DATE_FORMAT(s.gmt_create, '%Y-%m-%dT%H:%i:%s')           AS sdpCreatedAt
+        FROM ucp_pool u
+        LEFT JOIN auth_msg_pool a ON a.ucp_id = u.ucp_id
+        LEFT JOIN sdp_msg_pool  s ON s.ucp_id = u.ucp_id
+        WHERE u.ucp_id = #{ucpId}
+        LIMIT 1
+    </select>
+</mapper>
