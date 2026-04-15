@@ -4,3 +4,7 @@ frontend/dist/
 backend/target/
 *.log
 .env
+.idea/
+.vscode/
+*.iml
+coverage/
