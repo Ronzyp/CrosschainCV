@@ -174,7 +174,7 @@ public class TraceServiceImpl implements TraceService {
         sourceReceipt.put("createdAt", Objects.requireNonNullElse(createdAt, "-"));
         vo.getSource().setReceipt(sourceReceipt);
         Map<String, Object> sourceEventSummary = new LinkedHashMap<>();
-        sourceEventSummary.put("event", "SDP 跨链消息归档");
+        sourceEventSummary.put("event", "SDP 跨链消息完成记录");
         sourceEventSummary.put("messageId", Objects.requireNonNullElse(vo.getMessageId(), "-"));
         sourceEventSummary.put("nonce", RowValueUtils.asLong(row.get("nonce")));
         sourceEventSummary.put("sequence", RowValueUtils.asLong(row.get("msgSequence")));
@@ -185,7 +185,7 @@ public class TraceServiceImpl implements TraceService {
 
         vo.getRelayerCapture().setCapturedAt(Objects.requireNonNullElse(ucpCreatedAt, createdAt));
         vo.getRelayerCapture().setParsedUcpId(RowValueUtils.asString(row.get("ucpId")));
-        vo.getRelayerCapture().setRelayerAction("Relayer 已完成消息监听、路由转发并推动目标链执行，当前结果已归档");
+        vo.getRelayerCapture().setRelayerAction("Relayer 已完成消息监听、路由转发并推动目标链执行，当前结果已形成完整记录");
         vo.getRelayerCapture().setCapturedMaterials(List.of("source_txhash", "ucp_id", "tp_proof", "auth_msg_id", "target_tx_hash"));
 
         vo.getProof().setStatus(overallStatus);
@@ -217,7 +217,7 @@ public class TraceServiceImpl implements TraceService {
         vo.getPtc().setVerifyAnchorVersion(RowValueUtils.asLong(tpbta.get("ptcVerifyAnchorVersion")));
         Map<String, Object> ptcResponse = new LinkedHashMap<>();
         ptcResponse.put("decision", success ? "验证通过并完成背书" : failed ? "验证通过但目标链执行失败" : "处理中");
-        ptcResponse.put("tpbtaState", tpbta.isEmpty() ? "未在归档记录中直接展示" : "已匹配 TPBTA");
+        ptcResponse.put("tpbtaState", tpbta.isEmpty() ? "当前记录未直接返回 TPBTA 明细" : "已匹配 TPBTA");
         vo.getPtc().setResponse(ptcResponse);
 
         vo.getTarget().setDomain(RowValueUtils.asString(row.get("targetDomain")));
@@ -275,7 +275,7 @@ public class TraceServiceImpl implements TraceService {
         targetStageDetail.put("txFailReason", RowValueUtils.asString(row.get("txFailReason")));
         MessageTraceVO.StageVO targetStage = stage("TARGET_EXECUTED", "目标链执行完成", 5, overallStatus,
                 authCreatedAt, Objects.requireNonNullElse(modifiedAt, createdAt), Math.max(targetDuration, 0),
-                success ? "目标链已成功执行并归档" : failed ? "目标链执行失败，已记录失败原因" : "目标链处理中",
+                success ? "目标链已成功执行，并形成结果记录" : failed ? "目标链执行失败，已记录失败原因" : "目标链处理中",
                 targetStageDetail);
         Map<String, Object> captureRawData = new LinkedHashMap<>();
         captureRawData.put("ucpId", RowValueUtils.asString(row.get("ucpId")));

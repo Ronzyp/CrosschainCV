@@ -60,7 +60,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
         if (routes.isEmpty()) {
             routes = buildArchiveRoutes(analyticsMapper.selectSdpArchiveRoutes(query), domainContextMap);
-            dataOrigin = "SDP 归档消息";
+            dataOrigin = "SDP 历史消息记录";
         }
         if (routes.isEmpty()) {
             routes = buildSdpRoutes(analyticsMapper.selectSdpRoutes(query), domainContextMap);
@@ -216,7 +216,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
             route.eventTime = RowValueUtils.asString(row.get("eventTime"));
             route.latencyMs = RowValueUtils.asLong(row.get("totalDurationMs"));
             route.success = "SUCCESS".equalsIgnoreCase(RowValueUtils.asString(row.get("overallStatus")));
-            route.note = "来源：SDP 归档消息";
+            route.note = "来源：SDP 历史消息记录";
             routes.add(route);
         }
         return routes;

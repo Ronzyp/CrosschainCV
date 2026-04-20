@@ -1,5 +1,5 @@
 import type { HeatmapResponse, MessageTrace, TopologyData, TopologyFlow, TopologyNode } from '@/types/api'
-import { formatDuration, translateLabel, translateNodeType, translateStage, translateStatus } from '@/utils/display'
+import { compactAnalyticsLabel, formatDuration, translateLabel, translateNodeType, translateStage, translateStatus } from '@/utils/display'
 
 const STATUS_COLOR: Record<string, string> = {
   SUCCESS: '#10B981',
@@ -763,26 +763,58 @@ export function buildTopologyOption(data?: TopologyData) {
 export function buildHeatmapOption(data?: HeatmapResponse) {
   const xMap = new Map((data?.xAxis || []).map((item, index) => [item, index]))
   const yMap = new Map((data?.yAxis || []).map((item, index) => [item, index]))
+  const cellMap = new Map((data?.matrix || []).map((item) => [`${item.source}@@${item.target}`, item]))
   const counts = (data?.matrix || []).map((item) => item.count)
   const maxCount = counts.length ? Math.max(...counts) : 1
-  const rotate = (data?.xAxis?.length || 0) > 5 ? 28 : 0
+  const xCount = data?.xAxis?.length || 0
+  const yCount = data?.yAxis?.length || 0
+  const rotate = xCount > 8 ? 34 : xCount > 5 ? 22 : 0
+  const compactMode = data?.level === 'app' ? 'app' : data?.level === 'domain' ? 'domain' : 'chain'
+  const matrixData = (data?.yAxis || []).flatMap((source) =>
+    (data?.xAxis || []).map((target) => {
+      const raw = cellMap.get(`${source}@@${target}`)
+      return {
+        value: [xMap.get(target), yMap.get(source), raw?.count || 0],
+        raw,
+        silent: !raw,
+        itemStyle: raw
+          ? undefined
+          : {
+              color: '#F8FAFC',
+              borderColor: '#FFFFFF',
+              borderWidth: 3,
+            },
+      }
+    }),
+  )
 
   return {
     backgroundColor: '#FFFFFF',
+    animationDuration: 650,
     tooltip: {
-      position: 'top',
+      position: 'inside',
       backgroundColor: '#ffffff',
-      borderColor: '#E5E7EB',
-      textStyle: { color: '#111827' },
+      borderColor: '#D6E4FF',
+      borderWidth: 1,
+      extraCssText: 'box-shadow:0 12px 30px rgba(15,23,42,.12);border-radius:12px;padding:10px 12px;',
+      textStyle: { color: '#111827', fontSize: 12 },
       formatter: (params: any) => {
         const raw = params.data?.raw
-        if (!raw) return ''
+        if (!raw) {
+          const [xIndex, yIndex] = params.data?.value || []
+          const source = data?.yAxis?.[yIndex] || '-'
+          const target = data?.xAxis?.[xIndex] || '-'
+          return [
+            `<div style="font-weight:700;margin-bottom:4px">${source} → ${target}</div>`,
+            '<div style="color:#667085">当前筛选范围内暂无跨链消息</div>',
+          ].join('')
+        }
         const lines = [
-          `<div style="font-weight:700;margin-bottom:4px">${raw.source} → ${raw.target}</div>`,
-          `<div>消息数：<b>${raw.count}</b></div>`,
+          `<div style="font-weight:800;margin-bottom:6px;color:#0F172A">${raw.source} → ${raw.target}</div>`,
+          `<div>跨链消息数：<b style="color:#0958D9">${raw.count}</b></div>`,
           `<div>成功率：<b>${(raw.successRate * 100).toFixed(1)}%</b></div>`,
-          `<div>平均时延：<b>${formatDuration(raw.avgLatencyMs)}</b></div>`,
-          `<div>最近时间：${raw.latestTime}</div>`,
+          `<div>平均处理时延：<b>${formatDuration(raw.avgLatencyMs)}</b></div>`,
+          `<div>最近一笔时间：${raw.latestTime || '-'}</div>`,
         ]
         if (raw.appPairs && raw.appPairs.length) {
           lines.push(`<div style="margin-top:6px;font-size:11px;color:#6B7280">应用对：${raw.appPairs.join('、')}</div>`)
@@ -796,63 +828,84 @@ export function buildHeatmapOption(data?: HeatmapResponse) {
         return lines.join('')
       },
     },
-    grid: { top: 34, right: 24, bottom: 78, left: 118 },
+    grid: {
+      top: 58,
+      right: 24,
+      bottom: rotate ? 104 : 74,
+      left: yCount > 6 ? 132 : 118,
+      containLabel: false,
+    },
     xAxis: {
       type: 'category',
       name: '接收端',
-      nameGap: 28,
-      nameTextStyle: { color: '#475467', fontWeight: 700 },
+      position: 'top',
+      nameGap: 20,
+      nameTextStyle: { color: '#475467', fontWeight: 800, fontSize: 12 },
       data: data?.xAxis || [],
-      splitArea: { show: true },
-      axisLine: { lineStyle: { color: '#D0D5DD' } },
+      splitArea: { show: false },
+      axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
-        color: '#6B7280',
+        color: '#475467',
         rotate,
         interval: 0,
-        fontSize: 12,
+        fontSize: xCount > 8 ? 10 : 11,
+        fontWeight: 700,
+        formatter: (value: string) => compactAnalyticsLabel(value, compactMode),
       },
     },
     yAxis: {
       type: 'category',
       name: '发送端',
-      nameGap: 36,
-      nameTextStyle: { color: '#475467', fontWeight: 700 },
+      inverse: true,
+      nameGap: 34,
+      nameTextStyle: { color: '#475467', fontWeight: 800, fontSize: 12 },
       data: data?.yAxis || [],
-      splitArea: { show: true },
-      axisLine: { lineStyle: { color: '#D0D5DD' } },
+      splitArea: { show: false },
+      axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
-        color: '#6B7280',
+        color: '#475467',
         interval: 0,
-        fontSize: 12,
+        fontSize: yCount > 8 ? 10 : 11,
+        fontWeight: 700,
+        formatter: (value: string) => compactAnalyticsLabel(value, compactMode),
       },
     },
     visualMap: {
+      show: false,
       min: 0,
       max: maxCount,
-      calculable: true,
-      orient: 'horizontal',
-      left: 'center',
-      bottom: 0,
-      text: ['高密度', '低密度'],
-      textStyle: { color: '#667085' },
-      inRange: { color: ['#EAF3FF', '#91C3FF', '#1890FF'] },
+      inRange: { color: ['#F4F9FF', '#D6E9FF', '#91C3FF', '#40A9FF', '#0958D9'] },
     },
     series: [
       {
+        name: '跨链路径密度',
         type: 'heatmap',
         progressive: 200,
         animationDurationUpdate: 500,
-        label: { show: true, color: '#1E3A5F', fontWeight: 700 },
-        data: (data?.matrix || []).map((item) => ({
-          value: [xMap.get(item.target), yMap.get(item.source), item.count],
-          raw: item,
-        })),
+        label: {
+          show: true,
+          color: '#0F172A',
+          fontWeight: 800,
+          formatter: (params: any) => {
+            const count = Number(params.value?.[2] || 0)
+            return count > 0 ? String(count) : ''
+          },
+        },
+        itemStyle: {
+          borderColor: '#FFFFFF',
+          borderWidth: 3,
+          shadowBlur: 4,
+          shadowColor: 'rgba(24,144,255,0.08)',
+        },
+        data: matrixData,
         emphasis: {
           itemStyle: {
-            borderColor: '#0F62FE',
+            borderColor: '#0958D9',
             borderWidth: 2,
+            shadowBlur: 14,
+            shadowColor: 'rgba(24, 144, 255, 0.28)',
           },
         },
       },
@@ -860,9 +913,13 @@ export function buildHeatmapOption(data?: HeatmapResponse) {
   }
 }
 
-export function buildSankeyOption(data?: HeatmapResponse['sankey']) {
+export function buildSankeyOption(
+  data?: HeatmapResponse['sankey'],
+  level: 'chain' | 'domain' | 'app' = 'domain',
+) {
   const sankeyData = (data?.nodes || []).map((node) => ({
     ...node,
+    rawName: translateLabel(node.name),
     name: translateLabel(node.name),
   }))
   const sankeyLinks = (data?.links || []).map((link) => ({
@@ -872,23 +929,158 @@ export function buildSankeyOption(data?: HeatmapResponse['sankey']) {
   }))
 
   return {
+    backgroundColor: 'transparent',
+    color: ['#1890FF', '#2F54EB', '#52C41A', '#13C2C2', '#722ED1', '#FAAD14'],
     tooltip: {
       trigger: 'item',
       backgroundColor: '#ffffff',
-      borderColor: '#E5E7EB',
-      textStyle: { color: '#111827' },
+      borderColor: '#D6E4FF',
+      extraCssText: 'box-shadow:0 12px 30px rgba(15,23,42,.12);border-radius:12px;padding:10px 12px;',
+      textStyle: { color: '#111827', fontSize: 12 },
+      formatter: (params: any) => {
+        if (params.dataType === 'edge') {
+          return [
+            `<div style="font-weight:800;margin-bottom:6px">${params.data.source} → ${params.data.target}</div>`,
+            `<div>消息量：<b style="color:#0958D9">${params.data.value}</b></div>`,
+            '<div style="color:#667085;margin-top:4px">表示该路径在当前筛选范围内的贡献强度</div>',
+          ].join('')
+        }
+        return `<div style="font-weight:800">${params.name}</div>`
+      },
     },
     series: [
       {
+        name: '跨链流向分解',
         type: 'sankey',
-        emphasis: { focus: 'adjacency' },
+        left: 20,
+        right: 120,
+        top: 16,
+        bottom: 18,
+        layoutIterations: 96,
+        draggable: false,
+        emphasis: {
+          focus: 'adjacency',
+          lineStyle: { opacity: 0.78 },
+        },
         data: sankeyData,
         links: sankeyLinks,
-        nodeWidth: 16,
-        nodeGap: 28,
-        lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.45 },
-        itemStyle: { color: '#3B82F6', borderColor: '#BFDBFE', borderWidth: 1 },
-        label: { color: '#111827', fontWeight: 600, fontSize: 12 },
+        nodeWidth: 14,
+        nodeGap: 20,
+        lineStyle: {
+          color: 'gradient',
+          curveness: 0.58,
+          opacity: 0.34,
+        },
+        itemStyle: {
+          borderColor: '#FFFFFF',
+          borderWidth: 1,
+          shadowBlur: 10,
+          shadowColor: 'rgba(24,144,255,0.12)',
+        },
+        label: {
+          color: '#0F172A',
+          fontWeight: 700,
+          fontSize: level === 'app' ? 10 : 12,
+          distance: 14,
+          formatter: (params: any) => compactAnalyticsLabel(params.data?.rawName || params.name, level),
+        },
+        levels: [
+          { depth: 0, itemStyle: { color: '#2F54EB' }, lineStyle: { color: 'source', opacity: 0.38 } },
+          { depth: 1, itemStyle: { color: '#1890FF' }, lineStyle: { color: 'gradient', opacity: 0.34 } },
+          { depth: 2, itemStyle: { color: '#52C41A' }, lineStyle: { color: 'target', opacity: 0.32 } },
+        ],
+      },
+    ],
+  }
+}
+
+export function buildPathRankingOption(data?: HeatmapResponse) {
+  const ranked = [...(data?.matrix || [])]
+    .sort((left, right) => {
+      if (right.count !== left.count) return right.count - left.count
+      return (right.successRate || 0) - (left.successRate || 0)
+    })
+    .slice(0, 10)
+    .reverse()
+
+  const compactMode = data?.level === 'app' ? 'app' : data?.level === 'domain' ? 'domain' : 'chain'
+  const labels = ranked.map((item) => `${compactAnalyticsLabel(item.source, compactMode)} → ${compactAnalyticsLabel(item.target, compactMode)}`)
+  const counts = ranked.map((item) => item.count)
+  const maxCount = counts.length ? Math.max(...counts) : 1
+
+  return {
+    backgroundColor: 'transparent',
+    grid: { left: 12, right: 28, top: 20, bottom: 12, containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(24,144,255,0.08)' } },
+      backgroundColor: '#ffffff',
+      borderColor: '#D6E4FF',
+      extraCssText: 'box-shadow:0 12px 30px rgba(15,23,42,.12);border-radius:12px;padding:10px 12px;',
+      textStyle: { color: '#111827', fontSize: 12 },
+      formatter: (params: any) => {
+        const index = params?.[0]?.dataIndex
+        const raw = ranked[index]
+        if (!raw) return ''
+        return [
+          `<div style="font-weight:800;margin-bottom:6px">${raw.source} → ${raw.target}</div>`,
+          `<div>消息数：<b style="color:#0958D9">${raw.count}</b></div>`,
+          `<div>成功率：<b>${((raw.successRate || 0) * 100).toFixed(1)}%</b></div>`,
+          `<div>平均处理时延：<b>${formatDuration(raw.avgLatencyMs)}</b></div>`,
+          `<div>最近一笔时间：${raw.latestTime || '-'}</div>`,
+        ].join('')
+      },
+    },
+    xAxis: {
+      type: 'value',
+      max: Math.max(maxCount, 1),
+      splitLine: { lineStyle: { color: '#EEF2F7', type: 'dashed' } },
+      axisLabel: { color: '#98A2B3', fontWeight: 600 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'category',
+      data: labels,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        color: '#344054',
+        fontWeight: 700,
+        fontSize: 11,
+        width: 150,
+        overflow: 'truncate',
+      },
+    },
+    series: [
+      {
+        name: '消息数',
+        type: 'bar',
+        barWidth: 14,
+        data: ranked.map((item, index) => ({
+          value: item.count,
+          raw: item,
+          itemStyle: {
+            borderRadius: [0, 8, 8, 0],
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 1,
+              y2: 0,
+              colorStops: [
+                { offset: 0, color: index >= ranked.length - 3 ? '#1890FF' : '#91C3FF' },
+                { offset: 1, color: index >= ranked.length - 3 ? '#2F54EB' : '#40A9FF' },
+              ],
+            },
+          },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          color: '#0958D9',
+          fontWeight: 800,
+        },
       },
     ],
   }

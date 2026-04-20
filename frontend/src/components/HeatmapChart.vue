@@ -8,6 +8,7 @@
       <div class="analytics-chart-meta">
         <span>横轴：接收端</span>
         <span>纵轴：发送端</span>
+        <span>颜色越深表示消息越密集</span>
       </div>
     </div>
     <div v-if="!hasData" class="chart-empty">当前日期范围内暂无真实路径统计数据</div>

@@ -90,3 +90,21 @@ function formatCompactNumber(value: number) {
   if (value >= 10) return value.toFixed(1)
   return value.toFixed(2)
 }
+
+export function compactAnalyticsLabel(
+  value?: string | null,
+  mode: 'chain' | 'domain' | 'app' | 'generic' = 'generic',
+  placeholder = '-',
+) {
+  const text = String(value || '').trim()
+  if (!text) return placeholder
+
+  if (mode === 'domain') return text
+
+  const limit = mode === 'app' ? 18 : 24
+  if (text.length <= limit) return text
+
+  const head = mode === 'app' ? 8 : 10
+  const tail = mode === 'app' ? 6 : 8
+  return `${text.slice(0, head)}…${text.slice(-tail)}`
+}

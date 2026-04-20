@@ -618,7 +618,7 @@ public class OverviewServiceImpl implements OverviewService {
             return "已提交 PTC 认证，等待目标链执行";
         }
         if ("ARCHIVED".equals(item.getCurrentStage())) {
-            return "目标链执行已完成，消息已写入 sdp_msg_archive，可查看完整成功闭环";
+            return "目标链执行已完成，消息已形成历史记录，可查看完整成功闭环";
         }
         return null;
     }
