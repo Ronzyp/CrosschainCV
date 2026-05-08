@@ -188,6 +188,69 @@
         LIMIT 1
     </select>
 
+    <select id="selectRuntimeTraceByMessageId" resultType="map">
+        SELECT
+            CONCAT('pool|', u.ucp_id) AS messageKey,
+            COALESCE(NULLIF(s.message_id, ''), u.ucp_id) AS messageId,
+            u.ucp_id AS ucpId,
+            u.blockchain_product AS sourceBlockchainProduct,
+            u.blockchain_id AS sourceBlockchainId,
+            u.src_domain AS sourceDomain,
+            u.txhash AS sourceTxHash,
+            u.version AS ucpVersion,
+            u.tpbta_lane_key AS ucpTpbtaLaneKey,
+            u.tpbta_version AS ucpTpbtaVersion,
+            u.blockhash AS ucpBlockHash,
+            u.protocol_type AS ucpProtocolType,
+            u.ptc_oid AS ucpPtcOid,
+            u.process_state AS ucpProcessState,
+            DATE_FORMAT(u.ledger_time, '%Y-%m-%d %H:%i:%s') AS ledgerTime,
+            DATE_FORMAT(u.gmt_create, '%Y-%m-%d %H:%i:%s') AS ucpCreatedAt,
+            DATE_FORMAT(u.gmt_modified, '%Y-%m-%d %H:%i:%s') AS ucpModifiedAt,
+
+            a.id AS authMsgId,
+            a.blockchain_id AS authBlockchainId,
+            a.domain_name AS authDomainName,
+            a.amclient_contract_address AS authAmClientContractAddress,
+            a.msg_sender AS authMsgSender,
+            a.process_state AS authProcessState,
+            DATE_FORMAT(a.gmt_create, '%Y-%m-%d %H:%i:%s') AS authCreatedAt,
+            DATE_FORMAT(a.gmt_modified, '%Y-%m-%d %H:%i:%s') AS authModifiedAt,
+
+            s.id AS sdpMsgId,
+            s.sender_blockchain_product AS sourceSdpBlockchainProduct,
+            s.sender_instance AS sourceSdpBlockchainId,
+            s.sender_domain_name AS sourceSdpDomain,
+            s.sender_identity AS sourceIdentity,
+            s.sender_amclient_contract AS sourceContract,
+            s.receiver_blockchain_product AS targetBlockchainProduct,
+            s.receiver_instance AS targetBlockchainId,
+            s.receiver_domain_name AS targetDomain,
+            s.receiver_identity AS targetIdentity,
+            s.receiver_amclient_contract AS targetContract,
+            s.version AS sdpVersion,
+            s.msg_sequence AS msgSequence,
+            s.atomic_flag AS atomicFlag,
+            s.nonce,
+            s.timeout_measure AS timeoutMeasure,
+            s.timeout,
+            s.process_state AS sdpProcessState,
+            s.tx_hash AS targetTxHash,
+            s.tx_success AS txSuccess,
+            s.tx_fail_reason AS txFailReason,
+            DATE_FORMAT(s.gmt_create, '%Y-%m-%d %H:%i:%s') AS sdpCreatedAt,
+            DATE_FORMAT(s.gmt_modified, '%Y-%m-%d %H:%i:%s') AS sdpModifiedAt
+        FROM ucp_pool u
+        LEFT JOIN auth_msg_pool a ON a.ucp_id = u.ucp_id
+        LEFT JOIN sdp_msg_pool s ON s.auth_msg_id = a.id
+        WHERE u.ucp_id = #{messageId}
+           OR s.message_id = #{messageId}
+           OR s.tx_hash = #{messageId}
+           OR CONCAT('pool|', u.ucp_id) = #{messageId}
+        ORDER BY u.id DESC
+        LIMIT 1
+    </select>
+
     <select id="selectProtocolRawData" resultType="map">
         SELECT
             u.id                                                      AS ucpPoolId,
@@ -208,12 +271,12 @@
             s.id                                                      AS sdpMsgPoolId,
             s.sdp_msg_id                                              AS sdpMsgId,
             CAST(s.sdp_msg_raw              AS CHAR)                  AS sdpRawHex,
-            s.target_domain                                           AS sdpTargetDomain,
+            s.receiver_domain_name                                    AS sdpTargetDomain,
             s.process_state                                           AS sdpProcessState,
             DATE_FORMAT(s.gmt_create, '%Y-%m-%dT%H:%i:%s')           AS sdpCreatedAt
         FROM ucp_pool u
         LEFT JOIN auth_msg_pool a ON a.ucp_id = u.ucp_id
-        LEFT JOIN sdp_msg_pool  s ON s.ucp_id = u.ucp_id
+        LEFT JOIN sdp_msg_pool  s ON s.auth_msg_id = a.id
         WHERE u.ucp_id = #{ucpId}
         LIMIT 1
     </select>

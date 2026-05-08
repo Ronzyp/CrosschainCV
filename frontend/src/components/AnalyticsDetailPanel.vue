@@ -6,12 +6,32 @@
         <div v-if="selectedCell" class="analytics-path-title">
           <div class="analytics-path-node">
             <div class="analytics-path-node-label">{{ leftLabel }}</div>
-            <ExpandableValue :value="selectedCell.source" :mono="level === 'app'" :max-length="level === 'app' ? 14 : 32" />
+            <ExpandableValue
+              :value="selectedCell.source"
+              :mono="level === 'app'"
+              :max-length="titleMaxLength"
+              :popover-width="560"
+              trigger="hover"
+              placement="top-start"
+              :show-after="40"
+              :hide-after="40"
+              always-popover
+            />
           </div>
           <div class="analytics-path-arrow">→</div>
           <div class="analytics-path-node">
             <div class="analytics-path-node-label">{{ rightLabel }}</div>
-            <ExpandableValue :value="selectedCell.target" :mono="level === 'app'" :max-length="level === 'app' ? 14 : 32" />
+            <ExpandableValue
+              :value="selectedCell.target"
+              :mono="level === 'app'"
+              :max-length="titleMaxLength"
+              :popover-width="560"
+              trigger="hover"
+              placement="top-start"
+              :show-after="40"
+              :hide-after="40"
+              always-popover
+            />
           </div>
         </div>
         <h3 v-else>选择路径方块查看明细</h3>
@@ -52,39 +72,71 @@
       </div>
 
       <el-table :data="selectedCell.details || []" height="360" stripe class="analytics-detail-table">
-        <el-table-column label="贡献路径" min-width="170">
+        <el-table-column label="贡献路径" min-width="126" show-overflow-tooltip>
           <template #default="{ row }">
             <div class="analytics-inline-path">
               <ExpandableValue
                 :value="detailPathStart(row)"
                 :mono="level === 'app'"
-                :max-length="level === 'app' ? 18 : 26"
+                :max-length="cellMaxLength"
+                :popover-width="520"
+                trigger="hover"
+                placement="top-start"
+                :show-after="40"
+                :hide-after="40"
+                always-popover
               />
               <span class="analytics-inline-path-arrow">→</span>
               <ExpandableValue
                 :value="detailPathEnd(row)"
                 :mono="level === 'app'"
-                :max-length="level === 'app' ? 18 : 26"
+                :max-length="cellMaxLength"
+                :popover-width="520"
+                trigger="hover"
+                placement="top-start"
+                :show-after="40"
+                :hide-after="40"
+                always-popover
               />
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="消息数" prop="count" width="90" />
-        <el-table-column label="应用对" min-width="190">
+        <el-table-column label="消息数" prop="count" width="68" align="center" />
+        <el-table-column label="应用对" min-width="126" show-overflow-tooltip>
           <template #default="{ row }">
             <div class="analytics-inline-path">
-              <ExpandableValue :value="row.sourceApp || '-'" :mono="true" :max-length="18" />
+              <ExpandableValue
+                :value="row.sourceApp || '-'"
+                :mono="true"
+                :max-length="appCellMaxLength"
+                :popover-width="520"
+                trigger="hover"
+                placement="top-start"
+                :show-after="40"
+                :hide-after="40"
+                always-popover
+              />
               <span class="analytics-inline-path-arrow">→</span>
-              <ExpandableValue :value="row.targetApp || '-'" :mono="true" :max-length="18" />
+              <ExpandableValue
+                :value="row.targetApp || '-'"
+                :mono="true"
+                :max-length="appCellMaxLength"
+                :popover-width="520"
+                trigger="hover"
+                placement="top-start"
+                :show-after="40"
+                :hide-after="40"
+                always-popover
+              />
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="所在物理链" min-width="150">
+        <el-table-column label="所在链" min-width="118" show-overflow-tooltip>
           <template #default="{ row }">
             {{ `${row.sourceChain || '-'} → ${row.targetChain || '-'}` }}
           </template>
         </el-table-column>
-        <el-table-column label="最近时间" prop="latestTime" min-width="160" />
+        <el-table-column label="最近时间" prop="latestTime" min-width="128" show-overflow-tooltip />
       </el-table>
 
       <div v-if="selectedCell.details?.[0]?.note" class="analytics-detail-note">
@@ -101,6 +153,20 @@ import type { HeatmapCell, HeatmapDetail } from '@/types/api'
 import { formatDuration } from '@/utils/display'
 
 const props = defineProps<{ selectedCell?: HeatmapCell | null; level?: 'chain' | 'domain' | 'app' }>()
+
+const titleMaxLength = computed(() => {
+  if (props.level === 'app') return 22
+  if (props.level === 'domain') return 48
+  return 32
+})
+
+const cellMaxLength = computed(() => {
+  if (props.level === 'app') return 14
+  if (props.level === 'domain') return 32
+  return 22
+})
+
+const appCellMaxLength = computed(() => (props.level === 'app' ? 12 : 14))
 
 const leftLabel = computed(() => {
   if (props.level === 'app') return '发送应用'

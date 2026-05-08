@@ -91,12 +91,30 @@ function formatCompactNumber(value: number) {
   return value.toFixed(2)
 }
 
+export function isHexLikeValue(value?: string | number | null) {
+  if (value === null || value === undefined) return false
+  const text = String(value).trim()
+  if (!text) return false
+  const normalized = text.replace(/^0x/i, '')
+  return normalized.length >= 8 && /^[0-9a-fA-F]+$/.test(normalized)
+}
+
+export function normalizeHexDisplay(value?: string | number | null, placeholder = '-') {
+  if (value === null || value === undefined) return placeholder
+  const text = String(value).trim()
+  if (!text || text === '-' || text.toLowerCase() === 'null' || text.toLowerCase() === 'undefined') return placeholder
+  if (!isHexLikeValue(text)) return text
+
+  const normalized = text.replace(/^0x/i, '').replace(/^0+/, '')
+  return `0x${normalized || '0'}`
+}
+
 export function compactAnalyticsLabel(
   value?: string | null,
   mode: 'chain' | 'domain' | 'app' | 'generic' = 'generic',
   placeholder = '-',
 ) {
-  const text = String(value || '').trim()
+  const text = normalizeHexDisplay(value, placeholder)
   if (!text) return placeholder
 
   if (mode === 'domain') return text

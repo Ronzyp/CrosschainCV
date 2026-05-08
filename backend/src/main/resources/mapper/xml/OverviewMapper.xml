@@ -135,6 +135,59 @@
         WHERE receiver_domain_name IS NOT NULL
     </select>
 
+    <select id="selectPoolLiveFeed" resultType="com.demo.relayer.model.vo.LiveFeedItemVO">
+        SELECT
+            CONCAT('pool|', u.ucp_id) AS messageKey,
+            COALESCE(NULLIF(s.message_id, ''), u.ucp_id) AS messageId,
+            u.ucp_id AS ucpId,
+            COALESCE(s.sender_domain_name, a.domain_name, u.src_domain) AS sourceDomain,
+            COALESCE(
+                s.receiver_domain_name,
+                (
+                    SELECT acl.owner_domain
+                    FROM cross_chain_msg_acl acl
+                    WHERE acl.is_deleted = 0
+                      AND acl.grant_domain = COALESCE(s.sender_domain_name, a.domain_name, u.src_domain)
+                    ORDER BY acl.gmt_create DESC, acl.id DESC
+                    LIMIT 1
+                )
+            ) AS targetDomain,
+            CASE
+                WHEN s.id IS NOT NULL AND (s.tx_success IN (0, 1) OR s.process_state IN ('tx_fail', 'failed', 'tx_failed', 'tx_success')) THEN 'TARGET_EXECUTED'
+                WHEN s.id IS NOT NULL THEN 'TARGET_SUBMITTED'
+                WHEN a.id IS NOT NULL THEN 'PTC_VERIFIED'
+                ELSE 'RELAYER_CAPTURED'
+            END AS currentStage,
+            CASE
+                WHEN s.id IS NOT NULL AND (s.tx_success = 0 OR s.process_state IN ('tx_fail', 'failed', 'tx_failed')) THEN 'FAILED'
+                WHEN s.id IS NOT NULL AND (s.tx_success = 1 OR s.process_state = 'tx_success') THEN 'SUCCESS'
+                WHEN a.process_state IS NOT NULL AND LOWER(a.process_state) LIKE '%fail%' THEN 'FAILED'
+                WHEN u.process_state IS NOT NULL AND LOWER(u.process_state) LIKE '%fail%' THEN 'FAILED'
+                ELSE 'PROCESSING'
+            END AS status,
+            GREATEST(
+                TIMESTAMPDIFF(
+                    MICROSECOND,
+                    u.gmt_create,
+                    COALESCE(s.gmt_modified, a.gmt_modified, u.gmt_modified, u.gmt_create)
+                ) / 1000,
+                0
+            ) AS durationMs,
+            CASE WHEN s.id IS NOT NULL THEN TRUE ELSE FALSE END AS enteredTargetExecution,
+            u.txhash AS sourceTxHash,
+            s.tx_hash AS targetTxHash,
+            DATE_FORMAT(u.gmt_create, '%Y-%m-%dT%H:%i:%s') AS firstSeenAt
+        FROM ucp_pool u
+        LEFT JOIN auth_msg_pool a ON a.ucp_id = u.ucp_id
+        LEFT JOIN sdp_msg_pool s ON s.auth_msg_id = a.id
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM auth_msg_archive aa
+            WHERE aa.ucp_id = u.ucp_id
+        )
+        ORDER BY u.gmt_create DESC, u.id DESC
+    </select>
+
     <select id="selectSdpArchiveLiveFeed" resultType="com.demo.relayer.model.vo.LiveFeedItemVO">
         SELECT
             CONCAT('sdp-archive|', s.id) AS messageKey,

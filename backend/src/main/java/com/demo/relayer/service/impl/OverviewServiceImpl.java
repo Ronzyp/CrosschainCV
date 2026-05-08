@@ -64,6 +64,7 @@ public class OverviewServiceImpl implements OverviewService {
         List<Map<String, Object>> trustRoots = selectCommitteeTrustRoots();
         Map<String, Object> archiveSummary = overviewMapper.selectSdpArchiveSummary();
         Map<String, PhysicalChainGroup> physicalGroups = buildPhysicalGroups(visibleDomainBindings, tpbtaRows);
+        List<LiveFeedItemVO> poolFeed = buildPoolFeed(visibleDomainBindings);
 
         long messageTotal = RowValueUtils.asLong(row == null ? null : row.get("messageTotal"));
         long successCount = RowValueUtils.asLong(row == null ? null : row.get("successCount"));
@@ -71,22 +72,29 @@ public class OverviewServiceImpl implements OverviewService {
         long failedCount = RowValueUtils.asLong(row == null ? null : row.get("failedCount"));
         long activeUcpCount = RowValueUtils.asLong(row == null ? null : row.get("activeUcpCount"));
         List<LiveFeedItemVO> pendingAclFeed = buildPendingAclFeed(aclRows, visibleDomainBindings);
+        long poolProcessingCount = poolFeed.stream().filter(item -> "PROCESSING".equalsIgnoreCase(item.getStatus())).count();
+        long poolFailedCount = poolFeed.stream().filter(item -> "FAILED".equalsIgnoreCase(item.getStatus())).count();
+        long poolSuccessCount = poolFeed.stream().filter(item -> "SUCCESS".equalsIgnoreCase(item.getStatus())).count();
+        long poolActiveUcpCount = poolFeed.stream()
+                .filter(item -> "PROCESSING".equalsIgnoreCase(item.getStatus()) && item.getUcpId() != null && !item.getUcpId().isBlank())
+                .count();
         if (messageTotal == 0) {
             long archiveTotal = RowValueUtils.asLong(archiveSummary == null ? null : archiveSummary.get("messageTotal"));
             long archiveSuccess = RowValueUtils.asLong(archiveSummary == null ? null : archiveSummary.get("successCount"));
             long archiveFailed = RowValueUtils.asLong(archiveSummary == null ? null : archiveSummary.get("failedCount"));
-            long pendingCount = pendingAclFeed.size();
+            messageTotal = archiveTotal + poolFeed.size();
+            successCount = archiveSuccess + poolSuccessCount;
+            failedCount = archiveFailed + poolFailedCount;
+            processingCount = poolProcessingCount;
+            activeUcpCount = poolActiveUcpCount;
 
-            messageTotal = archiveTotal + pendingCount;
-            successCount = archiveSuccess;
-            failedCount = archiveFailed;
-            processingCount = pendingCount;
-            activeUcpCount = pendingCount;
-
-            if (archiveTotal > 0) {
+            if (archiveTotal > 0 || !poolFeed.isEmpty()) {
                 vo.setCurrentTps(RowValueUtils.asDouble(archiveSummary.get("currentTps")));
                 vo.setAvgLatencyMs(RowValueUtils.asDouble(archiveSummary.get("avgLatencyMs")));
             }
+        } else if (!poolFeed.isEmpty()) {
+            processingCount = poolProcessingCount;
+            activeUcpCount = poolActiveUcpCount;
         }
 
         Map<String, Integer> subtypeCounts = ChainProfileUtils.countBySubtype(
@@ -137,7 +145,6 @@ public class OverviewServiceImpl implements OverviewService {
         Map<String, PhysicalChainGroup> physicalGroups = buildPhysicalGroups(visibleDomainBindings, tpbtaRows);
 
         addRelayerNode(vo);
-        addBcdnsNode(vo, !trustRoots.isEmpty());
         addCommitteeNodes(vo, trustRoots);
         addPhysicalChainAndDomainNodes(vo, physicalGroups);
         addAclEdges(vo, visibleDomainBindings);
@@ -170,14 +177,14 @@ public class OverviewServiceImpl implements OverviewService {
                 aclRows,
                 overviewMapper.selectArchiveDomains()
         );
-        List<LiveFeedItemVO> archiveRecords = overviewMapper.selectSdpArchiveLiveFeed(query);
-        Long archiveTotal = overviewMapper.countSdpArchiveLiveFeed(query);
-        if (archiveTotal != null && archiveTotal > 0 && archiveRecords != null && !archiveRecords.isEmpty()) {
-            page.setTotal(archiveTotal);
-            page.setRecords(archiveRecords);
+        List<LiveFeedItemVO> mergedRecords = buildMergedRuntimeFeed(query, visibleDomainBindings, aclRows);
+        if (!mergedRecords.isEmpty()) {
+            page.setTotal((long) mergedRecords.size());
+            int from = Math.min(query.getOffset(), mergedRecords.size());
+            int to = Math.min(from + query.getSize(), mergedRecords.size());
+            page.setRecords(mergedRecords.subList(from, to));
             return page;
         }
-
         List<LiveFeedItemVO> pendingFeed = buildPendingAclFeed(aclRows, visibleDomainBindings);
         List<LiveFeedItemVO> filtered = pendingFeed.stream()
                 .filter(item -> query.getStatus() == null || query.getStatus().isBlank() || query.getStatus().equalsIgnoreCase(item.getStatus()))
@@ -277,17 +284,6 @@ public class OverviewServiceImpl implements OverviewService {
         ));
     }
 
-    private void addBcdnsNode(OverviewTopologyVO vo, boolean active) {
-        vo.getNodes().add(node(
-                "bcdns",
-                "bcdns",
-                "BCDNS",
-                active ? "RUNNING" : "PENDING",
-                mapOf("x", 90, "y", 88, "service", "治理根证书 / 路由同步")
-        ));
-        vo.getEdges().add(edge("bcdns", "relayer", active ? "UP" : "PENDING", "治理同步"));
-    }
-
     private void addCommitteeNodes(OverviewTopologyVO vo, List<Map<String, Object>> trustRoots) {
         List<Map<String, Object>> committeeNodes = extractCommitteeNodes(trustRoots);
         if (committeeNodes.isEmpty()) {
@@ -302,20 +298,18 @@ public class OverviewServiceImpl implements OverviewService {
             vo.getNodes().add(node(
                     topologyNodeId,
                     "ptc",
-                    nodeId == null ? ("node" + (index + 1)) : nodeId,
-                    "REGISTERED",
+                    "Node " + (index + 1),
+                    "RUNNING",
                     mapOf(
                             "x", COMMITTEE_X.get(Math.min(index, COMMITTEE_X.size() - 1)),
                             "y", COMMITTEE_Y.get(Math.min(index, COMMITTEE_Y.size() - 1)),
                             "committeeId", committeeId == null ? "default" : committeeId,
                             "memberNo", index + 1,
+                            "nodeId", nodeId == null ? ("node" + (index + 1)) : nodeId,
                             "endpoint", endpoint
                     )
             ));
-            vo.getEdges().add(edge("relayer", topologyNodeId, "REGISTERED", "委员会校验"));
-            if (index == 0) {
-                vo.getEdges().add(edge("bcdns", topologyNodeId, "UP", "证书锚定"));
-            }
+            vo.getEdges().add(edge("relayer", topologyNodeId, "RUNNING", "委员会校验"));
         }
     }
 
@@ -422,43 +416,11 @@ public class OverviewServiceImpl implements OverviewService {
                                                                   List<Map<String, Object>> tpbtaRows,
                                                                   List<Map<String, Object>> aclRows,
                                                                   List<Map<String, Object>> archiveDomains) {
-        Set<String> tpbtaDomains = tpbtaRows.stream()
-                .map(item -> RowValueUtils.asString(item.get("senderDomain")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> tpbtaChainIds = tpbtaRows.stream()
-                .map(item -> RowValueUtils.asString(item.get("blockchainId")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> aclDomains = aclRows.stream()
-                .flatMap(item -> Arrays.stream(new String[]{
-                        RowValueUtils.asString(item.get("grantDomain")),
-                        RowValueUtils.asString(item.get("ownerDomain"))
-                }))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> archiveDomainNames = archiveDomains.stream()
-                .map(item -> RowValueUtils.asString(item.get("domain")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> archiveChainIds = archiveDomains.stream()
-                .map(item -> RowValueUtils.asString(item.get("blockchainId")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-
         return domainBindings.stream()
                 .filter(item -> {
                     String domain = RowValueUtils.asString(item.get("domain"));
                     String chainId = RowValueUtils.asString(item.get("blockchainId"));
-                    if (domain == null || chainId == null) {
-                        return false;
-                    }
-                    return BASELINE_DOMAINS.contains(domain)
-                            || tpbtaDomains.contains(domain)
-                            || tpbtaChainIds.contains(chainId)
-                            || aclDomains.contains(domain)
-                            || archiveDomainNames.contains(domain)
-                            || archiveChainIds.contains(chainId);
+                    return domain != null && chainId != null;
                 })
                 .sorted(Comparator.comparingInt(item -> extractNumericSuffix(RowValueUtils.asString(item.get("domain")))))
                 .toList();
@@ -554,7 +516,7 @@ public class OverviewServiceImpl implements OverviewService {
         query.setSize(12);
         List<LiveFeedItemVO> records = overviewMapper.selectLiveFeed(query);
         if (records == null || records.isEmpty()) {
-            records = overviewMapper.selectSdpArchiveLiveFeed(query);
+            records = buildMergedRuntimeFeed(query, visibleDomainBindings, overviewMapper.selectAclEdges());
         }
         if (records == null || records.isEmpty()) {
             records = buildPendingAclFeed(overviewMapper.selectAclEdges(), visibleDomainBindings);
@@ -649,7 +611,7 @@ public class OverviewServiceImpl implements OverviewService {
             item.setSourceDomain(sourceDomain);
             item.setTargetDomain(targetDomain);
             item.setCurrentStage("SOURCE_EMITTED");
-            item.setStatus("PROCESSING");
+            item.setStatus("PENDING");
             item.setEnteredTargetExecution(false);
             item.setSourceTxHash(null);
             item.setTargetTxHash(null);
@@ -660,6 +622,42 @@ public class OverviewServiceImpl implements OverviewService {
 
         records.sort(Comparator.comparing(LiveFeedItemVO::getFirstSeenAt, Comparator.nullsLast(Comparator.reverseOrder())));
         return records;
+    }
+
+    private List<LiveFeedItemVO> buildPoolFeed(List<Map<String, Object>> visibleDomainBindings) {
+        Set<String> visibleDomains = visibleDomainBindings.stream()
+                .map(item -> RowValueUtils.asString(item.get("domain")))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(HashSet::new));
+
+        return overviewMapper.selectPoolLiveFeed().stream()
+                .filter(item -> item.getSourceDomain() != null && visibleDomains.contains(item.getSourceDomain()))
+                .filter(item -> item.getTargetDomain() == null || visibleDomains.contains(item.getTargetDomain()))
+                .sorted(Comparator.comparing(LiveFeedItemVO::getFirstSeenAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    private List<LiveFeedItemVO> buildMergedRuntimeFeed(LiveFeedQueryDTO query,
+                                                        List<Map<String, Object>> visibleDomainBindings,
+                                                        List<Map<String, Object>> aclRows) {
+        List<LiveFeedItemVO> merged = new ArrayList<>();
+        merged.addAll(buildPoolFeed(visibleDomainBindings));
+
+        LiveFeedQueryDTO fetchAllQuery = new LiveFeedQueryDTO();
+        fetchAllQuery.setPage(1);
+        fetchAllQuery.setSize(200);
+        merged.addAll(overviewMapper.selectSdpArchiveLiveFeed(fetchAllQuery));
+
+        if (merged.isEmpty()) {
+            merged.addAll(buildPendingAclFeed(aclRows, visibleDomainBindings));
+        }
+
+        return merged.stream()
+                .filter(item -> query.getStatus() == null || query.getStatus().isBlank() || query.getStatus().equalsIgnoreCase(item.getStatus()))
+                .filter(item -> query.getSourceDomain() == null || query.getSourceDomain().isBlank() || query.getSourceDomain().equals(item.getSourceDomain()))
+                .filter(item -> query.getTargetDomain() == null || query.getTargetDomain().isBlank() || query.getTargetDomain().equals(item.getTargetDomain()))
+                .sorted(Comparator.comparing(LiveFeedItemVO::getFirstSeenAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
     }
 
     private String toIsoTime(String mysqlTime) {

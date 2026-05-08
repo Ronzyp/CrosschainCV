@@ -21,6 +21,8 @@ public interface TraceMapper {
 
     Map<String, Object> selectArchiveTraceById(@Param("id") Long id);
 
+    Map<String, Object> selectRuntimeTraceByMessageId(@Param("messageId") String messageId);
+
     /**
      * 关联 ucp_pool、auth_msg_pool、sdp_msg_pool 查询原始协议数据
      */

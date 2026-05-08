@@ -1,5 +1,5 @@
 import type { HeatmapResponse, MessageTrace, TopologyData, TopologyFlow, TopologyNode } from '@/types/api'
-import { compactAnalyticsLabel, formatDuration, translateLabel, translateNodeType, translateStage, translateStatus } from '@/utils/display'
+import { compactAnalyticsLabel, formatDuration, normalizeHexDisplay, translateLabel, translateNodeType, translateStage, translateStatus } from '@/utils/display'
 
 const STATUS_COLOR: Record<string, string> = {
   SUCCESS: '#10B981',
@@ -16,10 +16,10 @@ const STATUS_COLOR: Record<string, string> = {
 
 const TOPOLOGY_COLOR = {
   page: '#F0F2F5',
-  panel: '#F9FAFB',
+  panel: '#FFFFFF',
   text: '#0F172A',
   muted: '#667085',
-  grid: 'rgba(148, 163, 184, 0.08)',
+  grid: 'rgba(24, 144, 255, 0.08)',
   relayer: '#1890FF',
   ptc: '#FAAD14',
   chain: '#2F54EB',
@@ -38,7 +38,6 @@ const TOPOLOGY_LEGEND = [
   { name: 'PTC 验证委员会', icon: 'diamond', color: TOPOLOGY_COLOR.ptc },
   { name: '区块链', icon: 'roundRect', color: TOPOLOGY_COLOR.chain },
   { name: '跨链域名', icon: 'circle', color: TOPOLOGY_COLOR.domain },
-  { name: '区块链域名组件', icon: 'roundRect', color: TOPOLOGY_COLOR.bcdns },
 ]
 
 type PositionedNode = TopologyNode & {
@@ -54,6 +53,7 @@ type TopologyLayoutResult = {
   legendReservedHeight: number
   chainRows: number
   maxDomainRows: number
+  massiveMode: boolean
 }
 
 function translatePool(pool?: string) {
@@ -66,6 +66,27 @@ function translatePool(pool?: string) {
   return pool ? (map[pool] || pool) : '-'
 }
 
+function normalizeAnalyticsValue(value?: string | number | null, fallback = '-') {
+  if (value === null || value === undefined || value === '') return fallback
+  return normalizeHexDisplay(value, fallback)
+}
+
+function normalizeAnalyticsPath(value?: string | number | null, fallback = '-') {
+  if (value === null || value === undefined || value === '') return fallback
+  const text = String(value).trim()
+  if (!text) return fallback
+
+  return text
+    .split(/(\s*(?:→|->)\s*)/g)
+    .map((part) => {
+      if (!part.trim()) return part
+      if (part.includes('→') || part.includes('->')) return ' → '
+      return normalizeAnalyticsValue(part, part)
+    })
+    .join('')
+    .replace(/\s+→\s+/g, ' → ')
+}
+
 function sortNodesByVisualOrder(nodes: TopologyNode[]) {
   return [...nodes].sort((left, right) => {
     const leftX = Number((left.payload || {}).x ?? 0)
@@ -75,12 +96,20 @@ function sortNodesByVisualOrder(nodes: TopologyNode[]) {
   })
 }
 
+function hexToRgba(hex: string, alpha: number) {
+  const normalized = hex.replace('#', '')
+  const bigint = Number.parseInt(normalized, 16)
+  const red = (bigint >> 16) & 255
+  const green = (bigint >> 8) & 255
+  const blue = bigint & 255
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
+
 function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
-  const allNodes = data?.nodes || []
+  const allNodes = (data?.nodes || []).filter((node) => node.type !== 'bcdns')
   const chainNodes = sortNodesByVisualOrder(allNodes.filter((node) => node.type === 'chain'))
   const ptcNodes = sortNodesByVisualOrder(allNodes.filter((node) => node.type === 'ptc'))
   const relayerNodes = allNodes.filter((node) => node.type === 'relayer')
-  const bcdnsNodes = allNodes.filter((node) => node.type === 'bcdns')
   const domainNodes = allNodes.filter((node) => node.type === 'domain')
   const domainGroups = new Map<string, TopologyNode[]>()
 
@@ -98,9 +127,15 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
   }
 
   const chainCount = Math.max(chainNodes.length, 1)
-  const chainCols = chainCount <= 3 ? chainCount : Math.min(4, Math.ceil(chainCount / 2))
+  const massiveMode = chainNodes.length > 12 || domainNodes.length > 36
+  const chainCols = massiveMode
+    ? Math.min(10, Math.max(6, Math.ceil(Math.sqrt(chainCount * 1.7))))
+    : chainCount <= 3
+      ? chainCount
+      : Math.min(4, Math.ceil(chainCount / 2))
   const chainRows = Math.max(1, Math.ceil(chainCount / chainCols))
   const domainRowCountList = chainNodes.map((chain) => {
+    if (massiveMode) return 0
     const count = (orderedDomainGroups.get(chain.id) || []).length
     if (count <= 1) return 1
     const domainCols = count <= 3 ? count : Math.min(4, Math.ceil(Math.sqrt(count)))
@@ -109,19 +144,21 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
   const maxDomainRows = Math.max(1, ...domainRowCountList)
 
   const width = 1200
-  const legendReservedHeight = 72
-  const leftPad = 92
-  const rightPad = 112
-  const topPad = 58
-  const committeeTop = topPad + 24
-  const relayerTop = committeeTop + 150
-  const chainTopBase = relayerTop + 110
-  const domainTopBase = chainTopBase + 86
-  const chainRowGap = 132
-  const domainRowGap = 56
-  const lastChainTop = chainTopBase + Math.max(0, chainRows - 1) * chainRowGap
+  const legendReservedHeight = 64
+  const leftPad = 96
+  const rightPad = 96
+  const ptcTop = 82
+  const chainTopBase = massiveMode ? 218 : 250
+  const domainTopBase = chainTopBase + 78
+  const chainRowGap = massiveMode ? 82 : 142
+  const domainRowGap = 66
   const lastDomainTop = domainTopBase + Math.max(0, chainRows - 1) * chainRowGap + Math.max(0, maxDomainRows - 1) * domainRowGap
-  const canvasHeight = Math.min(680, Math.max(560, Math.max(lastChainTop + 120, lastDomainTop + 96)))
+  const relayerTop = massiveMode
+    ? Math.max(548, chainTopBase + Math.max(0, chainRows - 1) * chainRowGap + 130)
+    : Math.max(548, lastDomainTop + 98)
+  const canvasHeight = massiveMode
+    ? Math.min(700, Math.max(620, relayerTop + 82))
+    : Math.min(700, Math.max(620, relayerTop + 82))
   const height = canvasHeight + legendReservedHeight
   const availableWidth = width - leftPad - rightPad
   const slotWidth = availableWidth / chainCols
@@ -129,32 +166,16 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
 
   const toPoint = (x: number, top: number): [number, number] => [x, canvasHeight - top]
 
-  const relayerX = width / 2
-  for (const node of relayerNodes) {
-    positionedNodes.push({
-      ...node,
-      __point: toPoint(relayerX, relayerTop),
-    })
-  }
-
-  const ptcStartX = width * 0.28
-  const ptcEndX = width * 0.72
+  const ptcStartX = width * 0.34
+  const ptcEndX = width * 0.66
   ptcNodes.forEach((node, index) => {
     const ratio = ptcNodes.length <= 1 ? 0.5 : index / Math.max(ptcNodes.length - 1, 1)
     const x = ptcStartX + (ptcEndX - ptcStartX) * ratio
-    const top = committeeTop + (index % 2 === 0 ? 0 : -34)
     positionedNodes.push({
       ...node,
-      __point: toPoint(x, top),
+      __point: toPoint(x, ptcTop),
     })
   })
-
-  for (const node of bcdnsNodes) {
-    positionedNodes.push({
-      ...node,
-      __point: toPoint(width - 122, committeeTop + 10),
-    })
-  }
 
   chainNodes.forEach((chain, chainIndex) => {
     const row = Math.floor(chainIndex / chainCols)
@@ -167,12 +188,12 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
       __point: toPoint(chainX, chainTop),
     })
 
-    const domains = orderedDomainGroups.get(chain.id) || []
+    const domains = massiveMode ? [] : (orderedDomainGroups.get(chain.id) || [])
     if (!domains.length) return
 
     const domainCols = domains.length <= 3 ? domains.length : Math.min(4, Math.ceil(Math.sqrt(domains.length)))
     const rows = Math.ceil(domains.length / domainCols)
-    const innerWidth = Math.max(84, Math.min(slotWidth * 0.8, 240))
+    const innerWidth = Math.max(120, Math.min(slotWidth * 0.82, 270))
 
     domains.forEach((domain, domainIndex) => {
       const domainCol = domainCols <= 1 ? 0 : domainIndex % domainCols
@@ -181,12 +202,22 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
         domainCols <= 1
           ? chainX
           : chainX - innerWidth / 2 + (innerWidth / Math.max(domainCols - 1, 1)) * domainCol
-      const top = domainTopBase + row * chainRowGap + domainRow * domainRowGap + (domainCol % 2 === 1 ? 16 : 0)
+      const top = domainTopBase + row * chainRowGap + domainRow * domainRowGap + (domainCol % 2 === 1 ? 8 : 0)
 
       positionedNodes.push({
         ...domain,
-        __point: toPoint(x, top + Math.max(0, rows - 2) * 6),
+        __point: toPoint(x, top + Math.max(0, rows - 2) * 5),
       })
+    })
+  })
+
+  const relayerStartX = relayerNodes.length <= 1 ? width / 2 : width * 0.38
+  const relayerEndX = relayerNodes.length <= 1 ? width / 2 : width * 0.62
+  relayerNodes.forEach((node, index) => {
+    const ratio = relayerNodes.length <= 1 ? 0.5 : index / Math.max(relayerNodes.length - 1, 1)
+    positionedNodes.push({
+      ...node,
+      __point: toPoint(relayerStartX + (relayerEndX - relayerStartX) * ratio, relayerTop),
     })
   })
 
@@ -198,6 +229,7 @@ function buildTopologyLayout(data?: TopologyData): TopologyLayoutResult {
     legendReservedHeight,
     chainRows,
     maxDomainRows,
+    massiveMode,
   }
 }
 
@@ -213,7 +245,7 @@ export function buildTopologyOption(data?: TopologyData) {
   const nodeMap = new Map(nodes.map((node) => [node.id, node]))
   const chainDomainCount = new Map<string, number>()
   const chainCount = nodes.filter((node) => node.type === 'chain').length
-  const compactChainLayout = chainCount >= 6
+  const compactChainLayout = chainCount >= 6 || layout.massiveMode
 
   for (const edge of edges) {
     if (edge.label === '域名挂载') {
@@ -226,9 +258,11 @@ export function buildTopologyOption(data?: TopologyData) {
   }
 
   const buildStaticLine = (sourceId: string, targetId: string, edgeLabel: string, status: string, color?: string, dashed?: boolean) => {
+    if (sourceId === 'bcdns' || targetId === 'bcdns') return null
     const sourceNode = nodeMap.get(sourceId)
     const targetNode = nodeMap.get(targetId)
     if (!sourceNode || !targetNode) return null
+    const isPtcLink = sourceId === 'relayer' && targetId.startsWith('ptc:')
 
     return {
       coords: [getPoint(sourceId), getPoint(targetId)],
@@ -242,11 +276,13 @@ export function buildTopologyOption(data?: TopologyData) {
         status,
       },
       lineStyle: {
-        color: color || TOPOLOGY_COLOR.staticLine,
-        width: 1.8,
-        opacity: 0.95,
-        type: dashed ? 'dashed' : 'solid',
-        curveness: sourceId === 'bcdns' ? 0.18 : 0.08,
+        color: isPtcLink ? TOPOLOGY_COLOR.ptcLine : (color || TOPOLOGY_COLOR.staticLine),
+        width: isPtcLink ? 1.4 : 1.6,
+        opacity: isPtcLink ? 0.38 : 0.58,
+        type: isPtcLink || dashed ? 'dashed' : 'solid',
+        curveness: isPtcLink ? 0.16 : 0.08,
+        shadowBlur: isPtcLink ? 6 : 0,
+        shadowColor: isPtcLink ? 'rgba(250, 173, 20, 0.12)' : 'transparent',
       },
     }
   }
@@ -274,11 +310,11 @@ export function buildTopologyOption(data?: TopologyData) {
       },
       lineStyle: {
         color: kind === 'ptc' ? TOPOLOGY_COLOR.ptcLine : STATUS_COLOR[flow.status] || TOPOLOGY_COLOR.flow,
-        width: kind === 'ptc' ? 2.2 : flow.status === 'SUCCESS' ? 3 : 2.6,
-        opacity: 0.95,
+        width: kind === 'ptc' ? 1.8 : flow.status === 'SUCCESS' ? 2.8 : 2.4,
+        opacity: kind === 'ptc' ? 0.72 : 0.9,
         type: dashed ? 'dashed' : 'solid',
         curveness: kind === 'ptc' ? 0.2 : 0.12,
-        shadowBlur: 10,
+        shadowBlur: kind === 'ptc' ? 6 : 10,
         shadowColor: kind === 'ptc' ? TOPOLOGY_COLOR.ptcSoft : TOPOLOGY_COLOR.flowSoft,
       },
     }
@@ -314,8 +350,10 @@ export function buildTopologyOption(data?: TopologyData) {
   })
 
   const ptcSegments = flows.flatMap((flow) => {
-    const committeeId = flow.committeeNodeId
-    if (!committeeId) return []
+    const committeeIds = nodes
+      .filter((node) => node.type === 'ptc')
+      .map((node) => node.id)
+    if (!committeeIds.length) return []
     const requiresPtc =
       flow.currentPool === 'auth_msg_pool' ||
       flow.currentPool === 'sdp_msg_pool' ||
@@ -325,9 +363,11 @@ export function buildTopologyOption(data?: TopologyData) {
 
     if (!requiresPtc) return []
 
-    const request = buildFlowSegment(flow, 'relayer', committeeId, '提交 PTC 认证材料', 'ptc', true)
-    const response = buildFlowSegment(flow, committeeId, 'relayer', '回传委员会背书结果', 'ptc', true)
-    return [request, response].filter(Boolean)
+    return committeeIds.flatMap((committeeId) => {
+      const request = buildFlowSegment(flow, 'relayer', committeeId, '提交 PTC 认证材料', 'ptc', true)
+      const response = buildFlowSegment(flow, committeeId, 'relayer', '回传委员会背书结果', 'ptc', true)
+      return [request, response].filter(Boolean)
+    })
   })
 
   const staticLines = edges
@@ -337,8 +377,8 @@ export function buildTopologyOption(data?: TopologyData) {
         edge.target,
         edge.label || '结构连接',
         edge.status,
-        edge.source === 'bcdns' ? 'rgba(114, 46, 209, 0.34)' : TOPOLOGY_COLOR.staticLineStrong,
-        edge.source === 'bcdns' || edge.target.startsWith('ptc:'),
+        edge.target.startsWith('ptc:') ? TOPOLOGY_COLOR.ptcLine : TOPOLOGY_COLOR.staticLineStrong,
+        edge.target.startsWith('ptc:'),
       ),
     )
     .filter(Boolean)
@@ -352,6 +392,7 @@ export function buildTopologyOption(data?: TopologyData) {
       borderColor: string
       labelColor?: string
       labelPosition?: string
+      labelDistance?: number
       formatter?: (node: TopologyNode) => string
     },
   ) => {
@@ -368,20 +409,30 @@ export function buildTopologyOption(data?: TopologyData) {
       itemStyle: {
         color: config.color,
         borderColor: config.borderColor,
-        borderWidth: 2,
-        shadowBlur: 18,
-        shadowColor: 'rgba(15, 23, 42, 0.10)',
+        borderWidth: node.status === 'RUNNING' || node.status === 'REGISTERED' ? 2.8 : 2,
+        shadowBlur: node.status === 'RUNNING' || node.status === 'REGISTERED' ? 24 : 16,
+        shadowColor: hexToRgba(config.color, node.status === 'RUNNING' || node.status === 'REGISTERED' ? 0.28 : 0.14),
       },
       label: {
         show: true,
         position: config.labelPosition || 'bottom',
+        distance: config.labelDistance ?? 8,
         color: config.labelColor || TOPOLOGY_COLOR.text,
-        fontSize: node.type === 'domain' ? (compactChainLayout ? 10 : 11) : (compactChainLayout && node.type === 'chain' ? 10 : 12),
+        fontSize: node.type === 'domain' ? 10 : (compactChainLayout && node.type === 'chain' ? 10 : 12),
         fontWeight: 700,
         lineHeight: 16,
+        textBorderColor: '#FFFFFF',
+        textBorderWidth: node.type === 'domain' || node.type === 'ptc' ? 4 : 0,
         formatter: config.formatter ? config.formatter(node) : node.label,
       },
     }
+  }
+
+  const getDomainLabelPosition = (node: PositionedNode, index: number) => {
+    if (compactChainLayout) return node.__point[0] < layout.width / 2 ? 'left' : 'right'
+    if (node.__point[0] < layout.width * 0.38) return 'left'
+    if (node.__point[0] > layout.width * 0.62) return 'right'
+    return index % 2 === 0 ? 'left' : 'right'
   }
 
   const relayerNodes = nodes
@@ -389,9 +440,9 @@ export function buildTopologyOption(data?: TopologyData) {
     .map((node) =>
       createNodeItem(node, {
         symbol: 'roundRect',
-        size: [136, 52],
+        size: [152, 56],
         color: TOPOLOGY_COLOR.relayer,
-        borderColor: '#A7D8FF',
+        borderColor: '#BAE0FF',
         labelColor: '#FFFFFF',
         labelPosition: 'inside',
         formatter: () => '链下中继组件',
@@ -403,7 +454,7 @@ export function buildTopologyOption(data?: TopologyData) {
     .map((node) =>
       createNodeItem(node, {
         symbol: 'diamond',
-        size: 24,
+        size: 30,
         color: TOPOLOGY_COLOR.ptc,
         borderColor: '#FFD666',
         labelColor: TOPOLOGY_COLOR.text,
@@ -411,6 +462,18 @@ export function buildTopologyOption(data?: TopologyData) {
         formatter: () => node.label,
       }),
     )
+    .map((node) => ({
+      ...node,
+      itemStyle: {
+        ...(node.itemStyle || {}),
+        color: '#FAAD14',
+        borderColor: '#FFE58F',
+        borderWidth: 2.5,
+        shadowBlur: 22,
+        shadowColor: 'rgba(250, 173, 20, 0.38)',
+        opacity: 1,
+      },
+    }))
 
   const chainNodes = nodes
     .filter((node) => node.type === 'chain')
@@ -420,14 +483,14 @@ export function buildTopologyOption(data?: TopologyData) {
       const tpbtaRegistered = Boolean(payload.tpbtaRegistered)
       return createNodeItem(node, {
         symbol: 'roundRect',
-        size: compactChainLayout ? [94, 48] : [116, 54],
+        size: compactChainLayout ? [104, 50] : [128, 56],
         color: TOPOLOGY_COLOR.chain,
         borderColor: tpbtaRegistered ? '#FFD666' : '#91A5FF',
         labelColor: '#FFFFFF',
         labelPosition: 'inside',
         formatter: () => compactChainLayout
-          ? `${node.label}\n${domainCount} 域${tpbtaRegistered ? ` · T${payload.tpbtaCount || 0}` : ''}`
-          : `${node.label}\n区块链 · ${domainCount} 域${tpbtaRegistered ? ` · TPBTA ${payload.tpbtaCount || 0}` : ''}`,
+          ? `${node.label}\n${domainCount} 域名`
+          : `${node.label}\n区块链 · ${domainCount} 域名`,
       })
     })
 
@@ -436,31 +499,49 @@ export function buildTopologyOption(data?: TopologyData) {
     .map((node, index) =>
       createNodeItem(node, {
         symbol: 'circle',
-        size: compactChainLayout ? 38 : (node.id === 'domain:consortium.bcos' ? 42 : 44),
+        size: compactChainLayout ? 34 : 36,
         color: TOPOLOGY_COLOR.domain,
         borderColor: '#B7EB8F',
         labelColor: TOPOLOGY_COLOR.text,
-        labelPosition: compactChainLayout ? (index % 2 === 0 ? 'bottom' : 'top') : (node.id === 'domain:consortium.bcos' ? 'right' : 'bottom'),
+        labelPosition: getDomainLabelPosition(node, index),
+        labelDistance: 12,
         formatter: () => node.label,
       }),
     )
 
-  const bcdnsNodes = nodes
-    .filter((node) => node.type === 'bcdns')
-    .map((node) =>
-      createNodeItem(node, {
-        symbol: 'roundRect',
-        size: [96, 42],
-        color: TOPOLOGY_COLOR.bcdns,
-        borderColor: '#D3ADF7',
-        labelColor: '#FFFFFF',
-        labelPosition: 'inside',
-        formatter: () => 'BCDNS',
-      }),
-    )
+  const haloNodes = [
+    ...relayerNodes.map((node) => ({ ...node, symbolSize: [174, 76], haloColor: hexToRgba(TOPOLOGY_COLOR.relayer, 0.12), haloBorder: hexToRgba(TOPOLOGY_COLOR.relayer, 0.26) })),
+    ...ptcNodes.map((node) => ({ ...node, symbolSize: 48, haloColor: hexToRgba(TOPOLOGY_COLOR.ptc, 0.12), haloBorder: hexToRgba(TOPOLOGY_COLOR.ptc, 0.32) })),
+    ...chainNodes.map((node) => ({ ...node, symbolSize: compactChainLayout ? [120, 66] : [146, 74], haloColor: hexToRgba(TOPOLOGY_COLOR.chain, 0.08), haloBorder: hexToRgba(TOPOLOGY_COLOR.chain, 0.20) })),
+    ...domainNodes.map((node) => ({ ...node, symbolSize: compactChainLayout ? 42 : 46, haloColor: hexToRgba(TOPOLOGY_COLOR.domain, 0.07), haloBorder: hexToRgba(TOPOLOGY_COLOR.domain, 0.15) })),
+  ].map((node) => ({
+    name: `${node.name}-halo`,
+    value: node.value,
+    symbol: node.symbol,
+    symbolSize: node.symbolSize,
+    silent: true,
+    itemStyle: {
+      color: node.haloColor,
+      borderColor: node.haloBorder,
+      borderWidth: 1,
+      shadowBlur: 18,
+      shadowColor: node.haloColor,
+    },
+  }))
 
   return {
-    backgroundColor: TOPOLOGY_COLOR.panel,
+    backgroundColor: {
+      type: 'linear' as const,
+      x: 0,
+      y: 0,
+      x2: 1,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: '#FFFFFF' },
+        { offset: 0.56, color: '#F8FBFF' },
+        { offset: 1, color: '#F4F8FF' },
+      ],
+    },
     animationDurationUpdate: 800,
     grid: { left: 12, right: 12, top: 10, bottom: layout.legendReservedHeight },
     xAxis: {
@@ -512,9 +593,9 @@ export function buildTopologyOption(data?: TopologyData) {
       textStyle: {
         rich: {
           label: {
-            color: TOPOLOGY_COLOR.muted,
+            color: '#475467',
             fontSize: 12,
-            fontWeight: 600,
+            fontWeight: 700,
           },
         },
       },
@@ -531,9 +612,10 @@ export function buildTopologyOption(data?: TopologyData) {
       trigger: 'item',
       confine: true,
       backgroundColor: '#FFFFFF',
-      borderColor: '#DCE3EC',
+      borderColor: '#BFD7FF',
       borderWidth: 1,
       textStyle: { color: TOPOLOGY_COLOR.text, fontSize: 12 },
+      extraCssText: 'box-shadow:0 18px 46px rgba(15,23,42,.14);border-radius:14px;padding:12px 14px;line-height:1.7;',
       formatter: (params: any) => {
         if (params.seriesType === 'lines') {
           const linePayload = params.data?.payload
@@ -549,15 +631,15 @@ export function buildTopologyOption(data?: TopologyData) {
 
           const flow = linePayload.flow as TopologyFlow
           return [
-            `<div style="font-weight:700;margin-bottom:4px">${flow.messageId}</div>`,
-            `<div>UCP：${flow.ucpId || '-'}</div>`,
+            `<div style="font-weight:700;margin-bottom:4px">${normalizeHexDisplay(flow.messageId, flow.messageId)}</div>`,
+            `<div>UCP：${normalizeHexDisplay(flow.ucpId)}</div>`,
             `<div>路径：${linePayload.sourceLabel} → ${linePayload.targetLabel}</div>`,
             `<div>阶段：${translateStage(flow.currentStage)}</div>`,
             `<div>数据层：<b>${translatePool(flow.currentPool)}</b></div>`,
             `<div>动作：${linePayload.segmentLabel}</div>`,
             `<div>状态：${translateStatus(flow.status)}</div>`,
-            `<div>源链交易：${flow.sourceTxHash || '-'}</div>`,
-            `<div>目标链交易：${flow.targetTxHash || '-'}</div>`,
+            `<div>源链交易：${normalizeHexDisplay(flow.sourceTxHash)}</div>`,
+            `<div>目标链交易：${normalizeHexDisplay(flow.targetTxHash)}</div>`,
             `<div>累计耗时：${formatDuration(flow.latencyMs)}</div>`,
             `<div>说明：${flow.remark || '-'}</div>`,
           ].join('')
@@ -599,78 +681,36 @@ export function buildTopologyOption(data?: TopologyData) {
     },
     graphic: [
       {
-        type: 'rect',
-        left: 0,
-        top: 0,
-        shape: { x: 0, y: 0, width: layout.width, height: layout.height + 8 },
-        style: {
-          fill: TOPOLOGY_COLOR.panel,
-        },
-        silent: true,
-      },
-      {
-        type: 'rect',
-        left: 20,
-        top: 18,
-        shape: { x: 0, y: 0, width: layout.width - 120, height: layout.canvasHeight - 56 },
-        style: {
-          fill: 'rgba(255, 255, 255, 0.72)',
-          stroke: TOPOLOGY_COLOR.grid,
-          lineWidth: 1,
-          shadowBlur: 22,
-          shadowColor: 'rgba(15, 23, 42, 0.05)',
-        },
-        silent: true,
-      },
-      {
-        type: 'circle',
-        left: 'center',
-        top: layout.chainRows > 1 ? '42%' : 'center',
-        shape: { cx: 0, cy: -2, r: 54 },
-        style: {
-          fill: 'rgba(24, 144, 255, 0.05)',
-          stroke: 'rgba(24, 144, 255, 0.10)',
-          lineWidth: 1,
-        },
+        type: 'text',
+        left: 52,
+        top: 46,
+        style: { text: 'PTC 验证层', fill: '#B7791F', font: '800 12px "IBM Plex Sans"', opacity: 0.82 },
         silent: true,
       },
       {
         type: 'text',
-        left: 36,
-        top: 18,
-        style: { text: '验证层', fill: TOPOLOGY_COLOR.muted, font: '600 12px "IBM Plex Sans"' },
+        left: 52,
+        top: 174,
+        style: { text: '区块链网络层', fill: '#2F54EB', font: '800 12px "IBM Plex Sans"', opacity: 0.76 },
         silent: true,
       },
       {
         type: 'text',
-        left: 36,
-        top: layout.chainRows > 1 ? 224 : 194,
-        style: { text: '链下中继组件', fill: TOPOLOGY_COLOR.muted, font: '600 12px "IBM Plex Sans"' },
-        silent: true,
-      },
-      {
-        type: 'text',
-        left: 36,
-        top: layout.chainRows > 1 ? 336 : 278,
-        style: { text: '区块链层', fill: TOPOLOGY_COLOR.muted, font: '600 12px "IBM Plex Sans"' },
-        silent: true,
-      },
-      {
-        type: 'text',
-        left: 36,
-        top: Math.min(layout.canvasHeight - 126, layout.chainRows > 1 ? 492 : 404),
-        style: { text: '区块链域名组件', fill: TOPOLOGY_COLOR.muted, font: '600 12px "IBM Plex Sans"' },
-        silent: true,
-      },
-      {
-        type: 'text',
-        left: 'center',
-        top: 28,
-        style: { text: 'PTC 验证委员会', fill: '#B7791F', font: '700 12px "IBM Plex Sans"' },
+        left: 52,
+        top: layout.canvasHeight - 94,
+        style: { text: '链下中继层', fill: '#1677FF', font: '800 12px "IBM Plex Sans"', opacity: 0.76 },
         silent: true,
       },
     ],
     series: [
+      {
+        name: '节点状态光晕',
+        type: 'scatter',
+        coordinateSystem: 'cartesian2d',
+        z: 0,
+        silent: true,
+        data: haloNodes,
+      },
       {
         name: '基础结构',
         type: 'lines',
@@ -748,14 +788,6 @@ export function buildTopologyOption(data?: TopologyData) {
         color: TOPOLOGY_COLOR.domain,
         data: domainNodes,
       },
-      {
-        name: '区块链域名组件',
-        type: 'scatter',
-        coordinateSystem: 'cartesian2d',
-        z: 6,
-        color: TOPOLOGY_COLOR.bcdns,
-        data: bcdnsNodes,
-      },
     ],
   }
 }
@@ -805,24 +837,24 @@ export function buildHeatmapOption(data?: HeatmapResponse) {
           const source = data?.yAxis?.[yIndex] || '-'
           const target = data?.xAxis?.[xIndex] || '-'
           return [
-            `<div style="font-weight:700;margin-bottom:4px">${source} → ${target}</div>`,
+            `<div style="font-weight:700;margin-bottom:4px">${normalizeAnalyticsValue(source, source)} → ${normalizeAnalyticsValue(target, target)}</div>`,
             '<div style="color:#667085">当前筛选范围内暂无跨链消息</div>',
           ].join('')
         }
         const lines = [
-          `<div style="font-weight:800;margin-bottom:6px;color:#0F172A">${raw.source} → ${raw.target}</div>`,
+          `<div style="font-weight:800;margin-bottom:6px;color:#0F172A">${normalizeAnalyticsValue(raw.source, raw.source)} → ${normalizeAnalyticsValue(raw.target, raw.target)}</div>`,
           `<div>跨链消息数：<b style="color:#0958D9">${raw.count}</b></div>`,
           `<div>成功率：<b>${(raw.successRate * 100).toFixed(1)}%</b></div>`,
           `<div>平均处理时延：<b>${formatDuration(raw.avgLatencyMs)}</b></div>`,
           `<div>最近一笔时间：${raw.latestTime || '-'}</div>`,
         ]
         if (raw.appPairs && raw.appPairs.length) {
-          lines.push(`<div style="margin-top:6px;font-size:11px;color:#6B7280">应用对：${raw.appPairs.join('、')}</div>`)
+          lines.push(`<div style="margin-top:6px;font-size:11px;color:#6B7280">应用对：${raw.appPairs.map((item: string) => normalizeAnalyticsPath(item, item)).join('、')}</div>`)
         }
         if (raw.details?.length) {
           const first = raw.details[0]
           if (first?.viaDomains) {
-            lines.push(`<div style="margin-top:6px;font-size:11px;color:#6B7280">主要贡献路径：${first.viaDomains}</div>`)
+            lines.push(`<div style="margin-top:6px;font-size:11px;color:#6B7280">主要贡献路径：${normalizeAnalyticsPath(first.viaDomains, first.viaDomains)}</div>`)
           }
         }
         return lines.join('')
@@ -940,12 +972,12 @@ export function buildSankeyOption(
       formatter: (params: any) => {
         if (params.dataType === 'edge') {
           return [
-            `<div style="font-weight:800;margin-bottom:6px">${params.data.source} → ${params.data.target}</div>`,
+            `<div style="font-weight:800;margin-bottom:6px">${normalizeAnalyticsValue(params.data.source, params.data.source)} → ${normalizeAnalyticsValue(params.data.target, params.data.target)}</div>`,
             `<div>消息量：<b style="color:#0958D9">${params.data.value}</b></div>`,
             '<div style="color:#667085;margin-top:4px">表示该路径在当前筛选范围内的贡献强度</div>',
           ].join('')
         }
-        return `<div style="font-weight:800">${params.name}</div>`
+        return `<div style="font-weight:800">${normalizeAnalyticsValue(params.name, params.name)}</div>`
       },
     },
     series: [
@@ -1023,7 +1055,7 @@ export function buildPathRankingOption(data?: HeatmapResponse) {
         const raw = ranked[index]
         if (!raw) return ''
         return [
-          `<div style="font-weight:800;margin-bottom:6px">${raw.source} → ${raw.target}</div>`,
+          `<div style="font-weight:800;margin-bottom:6px">${normalizeAnalyticsValue(raw.source, raw.source)} → ${normalizeAnalyticsValue(raw.target, raw.target)}</div>`,
           `<div>消息数：<b style="color:#0958D9">${raw.count}</b></div>`,
           `<div>成功率：<b>${((raw.successRate || 0) * 100).toFixed(1)}%</b></div>`,
           `<div>平均处理时延：<b>${formatDuration(raw.avgLatencyMs)}</b></div>`,

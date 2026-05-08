@@ -134,10 +134,12 @@ import { isMockMode } from '@/config/dataMode'
 import { REFRESH_INTERVAL_MS } from '@/config/refresh'
 import { mockLiveFeed, mockOverviewSummary, mockTopology } from '@/mock/relayer'
 import type { ComponentGroup, LiveFeedResponse, OverviewSummary, TopologyData } from '@/types/api'
+import {
+  CONSORTIUM_CHAIN_CATALOG,
+  detectChainProfile,
+  INTERNATIONAL_CHAIN_CATALOG,
+} from '@/utils/chainProfile'
 import { formatDuration, translateStatus } from '@/utils/display'
-
-const INTERNATIONAL_CHAIN_CATALOG = ['以太坊', 'EOSIO', 'Polygon', 'Dioxide'] as const
-const CONSORTIUM_CHAIN_CATALOG = ['长安链', '蚂蚁链', '飞梭链', '趣链', '星火链', '溪塔链'] as const
 
 const emptySummary: OverviewSummary = {
   publicChainCount: 0,
@@ -181,69 +183,10 @@ const successRateText = computed(() => {
   return `${((success / total) * 100).toFixed(1)}%`
 })
 
-function normalizeKeyword(value: unknown) {
-  return String(value || '').trim().toLowerCase()
-}
-
 function detectChainProduct(node: TopologyData['nodes'][number]) {
   const payload = (node.payload || {}) as Record<string, unknown>
-  const keywords = [
-    node.label,
-    payload.blockchainProduct,
-    payload.product,
-    payload.blockchainType,
-    payload.chainType,
-    payload.blockchainId,
-  ]
-    .map(normalizeKeyword)
-    .filter(Boolean)
-    .join(' ')
-
-  if (keywords.includes('ethereum') || keywords.includes('ethereum2') || keywords.includes(' eth') || keywords.startsWith('eth')) {
-    return '以太坊'
-  }
-  if (keywords.includes('eosio') || keywords.includes('eos')) {
-    return 'EOSIO'
-  }
-  if (keywords.includes('polygon') || keywords.includes('matic')) {
-    return 'Polygon'
-  }
-  if (keywords.includes('dioxide')) {
-    return 'Dioxide'
-  }
-  if (keywords.includes('chainmaker') || keywords.includes('长安')) {
-    return '长安链'
-  }
-  if (keywords.includes('antchain') || keywords.includes('蚂蚁')) {
-    return '蚂蚁链'
-  }
-  if (keywords.includes('fisco') || keywords.includes('bcos') || keywords.includes('飞梭')) {
-    return '飞梭链'
-  }
-  if (keywords.includes('hyperchain') || keywords.includes('趣链')) {
-    return '趣链'
-  }
-  if (keywords.includes('spark') || keywords.includes('星火')) {
-    return '星火链'
-  }
-  if (keywords.includes('cita') || keywords.includes('溪塔')) {
-    return '溪塔链'
-  }
-  const explicit = String(payload.blockchainProduct || payload.product || '').trim()
-  return explicit ? explicit : null
-}
-
-function humanizeProductName(name: string) {
-  const normalized = String(name || '').trim()
-  if (!normalized) return null
-  if (normalized === 'ethereum2' || normalized === 'ethereum') return '以太坊'
-  if (normalized === 'fisco-bcos') return '飞梭链'
-  if (normalized === 'chainmaker') return '长安链'
-  if (normalized === 'antchain') return '蚂蚁链'
-  if (normalized === 'hyperchain') return '趣链'
-  if (normalized === 'cita') return '溪塔链'
-  if (normalized === 'xuperchain') return '百度超级链'
-  return normalized
+  const profile = detectChainProfile(payload, [node.label])
+  return profile.catalogName || null
 }
 
 const activeChainProducts = computed(() => {
@@ -252,15 +195,13 @@ const activeChainProducts = computed(() => {
     .filter((node) => node.type === 'chain')
     .forEach((node) => {
       const product = detectChainProduct(node)
-      const displayName = product ? (humanizeProductName(product) || product) : null
-      if (displayName) products.add(displayName)
+      if (product) products.add(product)
     })
   return products
 })
 const knownChainProducts = new Set<string>([...INTERNATIONAL_CHAIN_CATALOG, ...CONSORTIUM_CHAIN_CATALOG])
 const otherConnectedProducts = computed(() =>
   Array.from(activeChainProducts.value)
-    .map((item) => humanizeProductName(item) || item)
     .filter((item) => !knownChainProducts.has(item))
     .sort(),
 )

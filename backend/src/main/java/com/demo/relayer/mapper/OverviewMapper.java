@@ -33,6 +33,8 @@ public interface OverviewMapper {
 
     List<Map<String, Object>> selectArchiveDomains();
 
+    List<LiveFeedItemVO> selectPoolLiveFeed();
+
     List<LiveFeedItemVO> selectSdpArchiveLiveFeed(@Param("query") LiveFeedQueryDTO query);
 
     Long countSdpArchiveLiveFeed(@Param("query") LiveFeedQueryDTO query);

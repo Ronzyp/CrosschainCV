@@ -53,6 +53,7 @@ public final class ChainProfileUtils {
     public static String displayProductName(String normalizedProduct) {
         return switch (normalizedProduct) {
             case "ethereum2", "ethereum" -> "以太坊链";
+            case "dioxide" -> "Dioxide 链";
             case "fisco-bcos" -> "FISCO BCOS 联盟链";
             case "chainmaker" -> "长安链";
             case "antchain" -> "蚂蚁链";
@@ -181,6 +182,9 @@ public final class ChainProfileUtils {
         String keyword = value.trim().toLowerCase(Locale.ROOT);
         if (keyword.contains("ethereum2") || keyword.contains("ethereum") || keyword.contains("geth") || keyword.contains("nimbus")) {
             return "ethereum2";
+        }
+        if (keyword.contains("dioxide")) {
+            return "dioxide";
         }
         if (keyword.contains("fisco") || keyword.contains("bcos")) {
             return "fisco-bcos";

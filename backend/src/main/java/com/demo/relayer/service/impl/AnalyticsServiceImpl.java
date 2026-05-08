@@ -352,43 +352,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                                                                   List<Map<String, Object>> tpbtaRows,
                                                                   List<Map<String, Object>> aclRows,
                                                                   List<Map<String, Object>> archiveDomains) {
-        Set<String> tpbtaDomains = tpbtaRows.stream()
-                .map(item -> RowValueUtils.asString(item.get("senderDomain")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> tpbtaChainIds = tpbtaRows.stream()
-                .map(item -> RowValueUtils.asString(item.get("blockchainId")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> aclDomainNames = aclRows.stream()
-                .flatMap(item -> List.of(
-                        RowValueUtils.asString(item.get("grantDomain")),
-                        RowValueUtils.asString(item.get("ownerDomain"))
-                ).stream())
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> archiveDomainNames = archiveDomains.stream()
-                .map(item -> RowValueUtils.asString(item.get("domain")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-        Set<String> archiveChainIds = archiveDomains.stream()
-                .map(item -> RowValueUtils.asString(item.get("blockchainId")))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(HashSet::new));
-
         return domainBindings.stream()
                 .filter(item -> {
                     String domain = RowValueUtils.asString(item.get("domain"));
                     String chainId = RowValueUtils.asString(item.get("blockchainId"));
-                    if (domain == null || chainId == null) {
-                        return false;
-                    }
-                    return BASELINE_DOMAINS.contains(domain)
-                            || tpbtaDomains.contains(domain)
-                            || tpbtaChainIds.contains(chainId)
-                            || aclDomainNames.contains(domain)
-                            || archiveDomainNames.contains(domain)
-                            || archiveChainIds.contains(chainId);
+                    return domain != null && chainId != null;
                 })
                 .sorted(Comparator.comparingInt(item -> extractNumericSuffix(RowValueUtils.asString(item.get("domain")))))
                 .toList();

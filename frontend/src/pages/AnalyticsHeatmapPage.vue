@@ -97,7 +97,7 @@ import { isMockMode } from '@/config/dataMode'
 import { REFRESH_INTERVAL_MS } from '@/config/refresh'
 import { mockHeatmap } from '@/mock/relayer'
 import type { HeatmapCell, HeatmapResponse } from '@/types/api'
-import { formatDuration } from '@/utils/display'
+import { formatDuration, normalizeHexDisplay } from '@/utils/display'
 
 const level = ref<'chain' | 'domain' | 'app'>('domain')
 const excludeSelfLoop = ref(true)
@@ -153,7 +153,7 @@ const weightedLatency = computed(() => {
 const peakPathFullLabel = computed(() => {
   const peak = [...heatmap.value.matrix].sort((left, right) => (right.count || 0) - (left.count || 0))[0]
   if (!peak) return '-'
-  return `${peak.source} → ${peak.target}`
+  return `${normalizeHexDisplay(peak.source)} → ${normalizeHexDisplay(peak.target)}`
 })
 
 function buildDefaultRange(): [string, string] {

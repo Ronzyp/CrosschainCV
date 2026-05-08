@@ -1,9 +1,11 @@
 <template>
   <el-popover
     v-if="expandable"
-    trigger="click"
-    placement="top-start"
+    :trigger="trigger"
+    :placement="placement"
     :width="popoverWidth"
+    :show-after="showAfter"
+    :hide-after="hideAfter"
   >
     <template #reference>
       <button class="expandable-value" :class="{ mono }" type="button">
@@ -20,6 +22,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { normalizeHexDisplay } from '@/utils/display'
 
 const props = withDefaults(defineProps<{
   value?: string | number | null
@@ -27,22 +30,34 @@ const props = withDefaults(defineProps<{
   mono?: boolean
   maxLength?: number
   popoverWidth?: number
+  trigger?: 'click' | 'hover' | 'focus' | 'contextmenu'
+  placement?: string
+  showAfter?: number
+  hideAfter?: number
+  alwaysPopover?: boolean
 }>(), {
   placeholder: '未记录',
   mono: false,
   maxLength: 26,
   popoverWidth: 460,
+  trigger: 'click',
+  placement: 'top-start',
+  showAfter: 80,
+  hideAfter: 80,
+  alwaysPopover: false,
 })
 
 const normalizedText = computed(() => {
   const raw = props.value
   if (raw === null || raw === undefined) return props.placeholder
-  const text = String(raw).trim()
+  const text = normalizeHexDisplay(raw, props.placeholder)
   if (!text || text === '-' || text === '-1') return props.placeholder
   return text
 })
 
-const expandable = computed(() => normalizedText.value.length > props.maxLength)
+const expandable = computed(() =>
+  (props.alwaysPopover && normalizedText.value !== props.placeholder) || normalizedText.value.length > props.maxLength,
+)
 const shortText = computed(() =>
   normalizedText.value.length > props.maxLength
     ? `${normalizedText.value.slice(0, props.maxLength)}…`

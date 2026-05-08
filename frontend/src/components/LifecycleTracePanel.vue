@@ -55,9 +55,9 @@
           <div class="tv2-chain-badge" :class="src.chainType">
             <span class="tv2-chain-icon">⛓</span>
             <div>
-              <div class="tv2-chain-name">{{ src.chainLabel || src.blockchainId }}</div>
+              <div class="tv2-chain-name">{{ sourceChainLabelText }}</div>
               <div class="tv2-chain-type">{{ sourceChainTypeText }}</div>
-              <div class="tv2-chain-consensus">{{ src.consensus }}</div>
+              <div class="tv2-chain-consensus">{{ sourceConsensusText }}</div>
             </div>
           </div>
 
@@ -110,7 +110,7 @@
         <div class="tv2-arrow-wrap" :class="{ failed: isFailed }">
           <span class="tv2-arrow-label">链下中继组件接收</span>
           <span class="tv2-arrow-glyph">{{ isFailed ? '⇡' : '↓' }}</span>
-          <span v-if="isFailed" class="tv2-arrow-err">ackOnError 回滚</span>
+          <span v-if="isFailed" class="tv2-arrow-err">已记录异常反馈</span>
         </div>
       </div>
 
@@ -200,8 +200,8 @@
 
         <!-- 异常回滚提示（仅 FAILED 时） -->
         <div v-if="isFailed" class="tv2-exception-box" style="margin-top:14px">
-          <div class="tv2-exception-title">⚠ 异常处理机制触发</div>
-          <p>中继调用 <code>ackOnError</code> / <code>recvOffChainException</code>，将失败状态写回源链，终止跨链流转。</p>
+          <div class="tv2-exception-title">异常反馈已记录</div>
+          <p>系统已将本次目标链执行反馈回写至中继处理链路，当前可据此继续核查授权关系、参数配置或目标链执行条件。</p>
         </div>
       </div>
 
@@ -222,9 +222,9 @@
           <div class="tv2-chain-badge" :class="tgt.chainType">
             <span class="tv2-chain-icon">⛓</span>
             <div>
-              <div class="tv2-chain-name">{{ tgt.chainLabel || tgt.blockchainId }}</div>
+              <div class="tv2-chain-name">{{ targetChainLabelText }}</div>
               <div class="tv2-chain-type">{{ targetChainTypeText }}</div>
-              <div class="tv2-chain-consensus">{{ tgt.consensus }}</div>
+              <div class="tv2-chain-consensus">{{ targetConsensusText }}</div>
             </div>
           </div>
 
@@ -323,7 +323,8 @@ import { computed, ref } from 'vue'
 import ExpandableValue from './ExpandableValue.vue'
 import StatusPill from './StatusPill.vue'
 import type { MessageTrace, TraceStage } from '@/types/api'
-import { formatDuration } from '@/utils/display'
+import { detectChainProfile } from '@/utils/chainProfile'
+import { formatDuration, normalizeHexDisplay } from '@/utils/display'
 
 const props = defineProps<{ trace?: MessageTrace }>()
 
@@ -358,25 +359,25 @@ const ptcPassRate = computed(() => {
   const signed = nodes.filter((n) => n.status === 'SIGNED').length
   return `${signed}/${nodes.length} 节点背书 · 阈值 ${ptcO.value.threshold ?? 75}%`
 })
-function resolveChainType(side: Record<string, any>) {
-  const joined = [
-    side?.blockchainProduct,
-    side?.chainLabel,
-    side?.blockchainId,
-    side?.domain,
-  ]
-    .map((item) => String(item || '').toLowerCase())
-    .join(' ')
 
-  if (joined.includes('ethereum') || joined.includes('eth')) return '以太坊链'
-  if (joined.includes('bcos') || joined.includes('fisco')) return 'FISCO BCOS 联盟链'
-  if (joined.includes('chainmaker') || joined.includes('长安')) return '长安链'
-  if (joined.includes('antchain') || joined.includes('蚂蚁')) return '蚂蚁链'
-  if (joined.includes('polygon') || joined.includes('matic')) return 'Polygon 链'
-  return '区块链类型待识别'
+function resolveChainType(side: Record<string, any>) {
+  return detectChainProfile(side).typeText
 }
+
+function resolveChainLabel(side: Record<string, any>) {
+  return detectChainProfile(side).chainLabel
+}
+
+function resolveConsensusText(side: Record<string, any>) {
+  return detectChainProfile(side).consensusText
+}
+
 const sourceChainTypeText = computed(() => resolveChainType(src.value))
 const targetChainTypeText = computed(() => resolveChainType(tgt.value))
+const sourceChainLabelText = computed(() => resolveChainLabel(src.value))
+const targetChainLabelText = computed(() => resolveChainLabel(tgt.value))
+const sourceConsensusText = computed(() => resolveConsensusText(src.value))
+const targetConsensusText = computed(() => resolveConsensusText(tgt.value))
 const overallStageText = computed(() => {
   const steps = lifecycleSteps.value
   const done = steps.filter((step) => step.status === 'SUCCESS').length
@@ -387,11 +388,21 @@ const overallStageText = computed(() => {
   return `${steps[Math.max(done, 0)]?.name || '源链发起'} / 处理中`
 })
 
-// ── 截断辅助函数 ─────────────────────────────────────────────
-function isZeroLike(value?: string | null) {
-  const normalized = String(value || '').replace(/^0x/i, '').replace(/[^0-9a-f]/gi, '')
-  return normalized.length >= 12 && /^0+$/i.test(normalized)
+function beautifyReason(value?: unknown) {
+  const text = String(value ?? '').trim()
+  if (!text || text === '-' || text.toLowerCase() === 'null' || text.toLowerCase() === 'undefined') {
+    return '当前未返回明确异常原因，可继续结合链路日志核查。'
+  }
+  if (text.includes('sender not valid relayer')) {
+    return '目标链侧对中继身份校验较为严格，当前提示中继授权关系仍需进一步对齐。'
+  }
+  if (/revert/i.test(text)) {
+    return '目标链合约返回了回退信号，建议结合目标链执行参数继续核查。'
+  }
+  return text
 }
+
+// ── 截断辅助函数 ─────────────────────────────────────────────
 function hasTextValue(value?: unknown) {
   const text = String(value ?? '').trim()
   return Boolean(text && text !== '-' && text.toLowerCase() !== 'null' && text.toLowerCase() !== 'undefined')
@@ -402,7 +413,7 @@ function hasNumberValue(value?: unknown) {
   return Number.isFinite(num) && num >= 0
 }
 function hasIdentityValue(value?: string | null) {
-  return Boolean(value) && !isZeroLike(value)
+  return Boolean(value)
 }
 function displayTextValue(value?: unknown, placeholder = '未记录') {
   const text = String(value ?? '').trim()
@@ -417,21 +428,23 @@ function displayNumberValue(value?: unknown, placeholder = '未记录') {
 }
 function displayIdentity(value?: string | null, full = false) {
   if (!value) return '未记录'
-  if (isZeroLike(value)) return '系统占位标识'
-  return full ? value : truncH(value)
+  const normalized = normalizeHexDisplay(value, '未记录')
+  return full ? normalized : truncH(normalized)
 }
 function displayLongValue(value?: string | null, full = false) {
   if (!value) return '未记录'
-  if (isZeroLike(value)) return '系统占位标识'
-  return full ? value : truncL(value)
+  const normalized = normalizeHexDisplay(value, '未记录')
+  return full ? normalized : truncL(normalized)
 }
 function truncH(s?: string | null): string {
   if (!s) return '-'
-  return s.length > 20 ? `${s.slice(0, 10)}…${s.slice(-8)}` : s
+  const normalized = normalizeHexDisplay(s, '-')
+  return normalized.length > 20 ? `${normalized.slice(0, 10)}…${normalized.slice(-8)}` : normalized
 }
 function truncL(s?: string | null): string {
   if (!s || s === '-') return s ?? '-'
-  return s.length > 44 ? `${s.slice(0, 22)}…${s.slice(-12)}` : s
+  const normalized = normalizeHexDisplay(s, '-')
+  return normalized.length > 44 ? `${normalized.slice(0, 22)}…${normalized.slice(-12)}` : normalized
 }
 
 type ViewRow = { key: string; value: string; mono?: boolean }
@@ -475,6 +488,9 @@ const targetExecutionRows = computed<ViewRow[]>(() => {
   if (hasNumberValue(tgt.value.receipt?.gasUsed)) {
     rows.push({ key: 'Gas 消耗', value: displayNumberValue(tgt.value.receipt?.gasUsed) })
   }
+  if (hasTextValue(tgt.value.receipt?.resultSummary)) {
+    rows.push({ key: '执行反馈', value: beautifyReason(tgt.value.receipt?.resultSummary) })
+  }
   return rows
 })
 
@@ -503,8 +519,8 @@ const activeDetail = computed<{ title: string; rows: DetailRow[] } | null>(() =>
       rows: [
         { key: '协议层',      value: '可认证消息协议（AM）',                              layer: '协议层' },
         { key: '链类型',      value: sourceChainTypeText.value,                         layer: '区块链' },
-        { key: '链标识',      value: s.chainLabel || s.blockchainId,                    layer: '区块链' },
-        { key: '共识机制',    value: s.consensus || '-',                                layer: '区块链' },
+        { key: '链标识',      value: sourceChainLabelText.value,                        layer: '区块链' },
+        { key: '共识机制',    value: sourceConsensusText.value,                         layer: '区块链' },
         { key: '事件类型',    value: displayTextValue(s.eventSummary?.event),           layer: '事件' },
         { key: '消息序号',    value: displayNumberValue(s.eventSummary?.nonce),         layer: '事件', mono: true },
         { key: '载荷哈希',    value: displayLongValue(s.eventSummary?.payloadHash, true), layer: '哈希', mono: true },
@@ -584,6 +600,7 @@ const activeDetail = computed<{ title: string; rows: DetailRow[] } | null>(() =>
         { key: '目标交易哈希',    value: displayLongValue(st?.rawData?.targetTxHash ?? t.txHash, true), layer: '区块链', mono: true },
         { key: 'Gas 消耗',        value: displayNumberValue(st?.rawData?.targetGasUsed ?? t.receipt?.gasUsed), layer: '区块链' },
         { key: '目标区块',        value: displayNumberValue(st?.rawData?.targetBlockHeight), layer: '区块链' },
+        { key: '执行反馈',        value: beautifyReason(st?.rawData?.friendlyReason ?? t.receipt?.resultSummary), layer: '执行结果' },
         { key: '处理耗时',        value: formatDuration(st?.durationMs),           layer: '耗时' },
       ].filter(keepDetailRow),
     }
@@ -596,12 +613,13 @@ const activeDetail = computed<{ title: string; rows: DetailRow[] } | null>(() =>
       rows: [
         { key: '协议层',      value: '可认证消息协议（AM）→ 智能合约数据包协议（SDP）→ 目标应用', layer: '协议层' },
         { key: '链类型',      value: targetChainTypeText.value,              layer: '区块链' },
-        { key: '链标识',      value: t.chainLabel || t.blockchainId,         layer: '区块链' },
-        { key: '共识机制',    value: t.consensus || '-',                     layer: '区块链' },
+        { key: '链标识',      value: targetChainLabelText.value,             layer: '区块链' },
+        { key: '共识机制',    value: targetConsensusText.value,              layer: '区块链' },
         { key: '目标域名',    value: t.domain || '-',                        layer: '目标端' },
         { key: '目标链 ID',  value: t.blockchainId || '-',                  layer: '目标端' },
         { key: '交易哈希',    value: displayLongValue(t.txHash, true),       layer: '区块链', mono: true },
         { key: 'Gas 消耗',    value: displayNumberValue(t.receipt?.gasUsed), layer: '区块链' },
+        { key: '执行反馈',    value: beautifyReason(t.receipt?.resultSummary), layer: '执行结果' },
         { key: '最终状态',    value: t.finalStatus || '-',                   layer: '状态' },
         { key: '执行耗时',    value: formatDuration(st?.durationMs),         layer: '耗时' },
       ].filter(keepDetailRow),

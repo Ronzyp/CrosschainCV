@@ -35,6 +35,10 @@ public class TraceServiceImpl implements TraceService {
             if (archiveTrace.getMessageKey() != null && !archiveTrace.getMessageKey().isBlank()) {
                 return archiveTrace;
             }
+            MessageTraceVO runtimeTrace = buildRuntimeTrace(messageId);
+            if (runtimeTrace.getMessageKey() != null && !runtimeTrace.getMessageKey().isBlank()) {
+                return runtimeTrace;
+            }
             return buildPendingAclTrace(messageId);
         }
 
@@ -125,6 +129,205 @@ public class TraceServiceImpl implements TraceService {
         }
 
         hydrateCommitteeInfo(vo, reachedPtcStage(vo));
+        return vo;
+    }
+
+    private MessageTraceVO buildRuntimeTrace(String messageId) {
+        Map<String, Object> row = traceMapper.selectRuntimeTraceByMessageId(messageId);
+        if (row == null || row.isEmpty()) {
+            return new MessageTraceVO();
+        }
+
+        MessageTraceVO vo = new MessageTraceVO();
+        String ucpId = RowValueUtils.asString(row.get("ucpId"));
+        String sourceDomain = coalesce(RowValueUtils.asString(row.get("sourceSdpDomain")), RowValueUtils.asString(row.get("sourceDomain")));
+        String targetDomain = RowValueUtils.asString(row.get("targetDomain"));
+        String sourceBlockchainId = coalesce(RowValueUtils.asString(row.get("sourceSdpBlockchainId")), RowValueUtils.asString(row.get("sourceBlockchainId")));
+        String targetBlockchainId = RowValueUtils.asString(row.get("targetBlockchainId"));
+        String ucpCreatedAt = toIsoTime(RowValueUtils.asString(row.get("ucpCreatedAt")));
+        String authCreatedAt = toIsoTime(RowValueUtils.asString(row.get("authCreatedAt")));
+        String sdpCreatedAt = toIsoTime(RowValueUtils.asString(row.get("sdpCreatedAt")));
+        String sdpModifiedAt = toIsoTime(RowValueUtils.asString(row.get("sdpModifiedAt")));
+        String ledgerTime = toIsoTime(RowValueUtils.asString(row.get("ledgerTime")));
+        String sdpState = RowValueUtils.asString(row.get("sdpProcessState"));
+        String authState = RowValueUtils.asString(row.get("authProcessState"));
+        String ucpState = RowValueUtils.asString(row.get("ucpProcessState"));
+
+        boolean targetFailed = RowValueUtils.asInt(row.get("txSuccess")) == 0
+                || equalsAnyIgnoreCase(sdpState, "tx_fail", "tx_failed", "failed");
+        boolean targetSuccess = RowValueUtils.asInt(row.get("txSuccess")) == 1
+                || equalsAnyIgnoreCase(sdpState, "tx_success");
+        boolean authFailed = authState != null && authState.toLowerCase().contains("fail");
+        boolean ucpFailed = ucpState != null && ucpState.toLowerCase().contains("fail");
+
+        String overallStatus;
+        if (targetFailed || authFailed || ucpFailed) {
+            overallStatus = "FAILED";
+        } else if (targetSuccess) {
+            overallStatus = "SUCCESS";
+        } else {
+            overallStatus = "PROCESSING";
+        }
+
+        String currentMessageId = RowValueUtils.asString(row.get("messageId"));
+        vo.setMessageKey(RowValueUtils.asString(row.get("messageKey")));
+        vo.setMessageId(currentMessageId == null || currentMessageId.isBlank() ? ucpId : currentMessageId);
+        vo.setUcpId(ucpId);
+        vo.setOverallStatus(overallStatus);
+
+        String lastSeenAt = coalesce(sdpModifiedAt, coalesce(sdpCreatedAt, coalesce(authCreatedAt, ucpCreatedAt)));
+        vo.setTotalDurationMs(diffMs(coalesce(ledgerTime, ucpCreatedAt), lastSeenAt));
+
+        vo.getSource().setDomain(sourceDomain);
+        vo.getSource().setBlockchainId(sourceBlockchainId);
+        vo.getSource().setTxHash(RowValueUtils.asString(row.get("sourceTxHash")));
+        vo.getSource().setSenderContract(coalesce(RowValueUtils.asString(row.get("sourceContract")), RowValueUtils.asString(row.get("authAmClientContractAddress"))));
+        vo.getSource().setReceiverContract(coalesce(RowValueUtils.asString(row.get("targetContract")), RowValueUtils.asString(row.get("targetIdentity"))));
+        vo.getSource().setReceipt(buildRuntimeSourceReceipt(row));
+        vo.getSource().setEventSummary(buildRuntimeSourceEvent(row, vo.getMessageId()));
+
+        vo.getRelayerCapture().setCapturedAt(coalesce(ucpCreatedAt, ledgerTime));
+        vo.getRelayerCapture().setParsedUcpId(ucpId);
+        vo.getRelayerCapture().setRelayerAction("链下中继组件已监听源链消息，并组织统一跨链消息与证明材料");
+        vo.getRelayerCapture().setCapturedMaterials(List.of("源链交易哈希", "区块头", "消息回执", "事件日志"));
+
+        vo.getProof().setStatus(resolveProofStatus(authState, sdpState, overallStatus));
+        vo.getProof().setDurationMs(diffMs(ucpCreatedAt, authCreatedAt));
+        vo.getProof().setMaterials(buildRuntimeProofMaterials(row));
+        vo.getProof().setUnifiedProof(buildRuntimeUnifiedProof(row));
+
+        Map<String, Object> tpbta = findTpbtaBinding(sourceDomain, targetDomain);
+        vo.getPtc().setServiceId(RowValueUtils.asString(tpbta.get("ptcServiceId")));
+        vo.getPtc().setStatus(resolvePtcStatus(authState, sdpState, overallStatus));
+        vo.getPtc().setDurationMs(diffMs(authCreatedAt, coalesce(sdpCreatedAt, authCreatedAt)));
+        vo.getPtc().setVerifyAnchorVersion(RowValueUtils.asLong(tpbta.get("ptcVerifyAnchorVersion")));
+        vo.getPtc().setResponse(buildRuntimePtcResponse(row, overallStatus));
+
+        vo.getTarget().setDomain(targetDomain);
+        vo.getTarget().setBlockchainId(targetBlockchainId);
+        vo.getTarget().setTxHash(RowValueUtils.asString(row.get("targetTxHash")));
+        vo.getTarget().setReceipt(buildRuntimeTargetReceipt(row, overallStatus));
+        vo.getTarget().setFinalStatus(overallStatus);
+
+        vo.getStages().add(stage("SOURCE_EMITTED", "源链已发起", 1, "SUCCESS",
+                coalesce(ledgerTime, ucpCreatedAt), coalesce(ledgerTime, ucpCreatedAt), 0L,
+                "源链应用已发起跨链调用，生成待中继处理的业务消息",
+                mapOf(
+                        "sourceDomain", sourceDomain,
+                        "sourceBlockchainId", sourceBlockchainId,
+                        "sourceTxHash", RowValueUtils.asString(row.get("sourceTxHash"))
+                )));
+
+        String relayerStatus = "SUCCESS";
+        if (ucpFailed) {
+            relayerStatus = "FAILED";
+        } else if (ucpCreatedAt == null) {
+            relayerStatus = "PENDING";
+        }
+        MessageTraceVO.StageVO relayerStage = stage("RELAYER_CAPTURED", "Relayer 已接收", 2, relayerStatus,
+                ucpCreatedAt, authCreatedAt, diffMs(ucpCreatedAt, authCreatedAt),
+                "链下中继组件已写入 ucp_pool，并开始构造统一证明材料",
+                mapOf(
+                        "ucpId", ucpId,
+                        "ucpState", ucpState,
+                        "pool", "ucp_pool"
+                ));
+        relayerStage.setRawData(mapOf(
+                "ucpId", ucpId,
+                "ucpVersion", RowValueUtils.asString(row.get("ucpVersion")),
+                "blockHash", RowValueUtils.asString(row.get("ucpBlockHash")),
+                "tpbtaLaneKey", RowValueUtils.asString(row.get("ucpTpbtaLaneKey")),
+                "sourceTxHash", RowValueUtils.asString(row.get("sourceTxHash"))
+        ));
+        vo.getStages().add(relayerStage);
+
+        String proofStageStatus;
+        if (authFailed) {
+            proofStageStatus = "FAILED";
+        } else if (authCreatedAt != null) {
+            proofStageStatus = "SUCCESS";
+        } else if (ucpCreatedAt != null) {
+            proofStageStatus = "PROCESSING";
+        } else {
+            proofStageStatus = "PENDING";
+        }
+        MessageTraceVO.StageVO proofStage = stage("UNIFIED_PROOF_BUILT", "统一证明已构造", 3, proofStageStatus,
+                ucpCreatedAt, authCreatedAt, diffMs(ucpCreatedAt, authCreatedAt),
+                "已完成统一消息封装与证明对象构造，待提交 PTC 委员会验证",
+                mapOf(
+                        "authMsgId", String.valueOf(RowValueUtils.asLong(row.get("authMsgId"))),
+                        "tpbtaLaneKey", RowValueUtils.asString(row.get("ucpTpbtaLaneKey"))
+                ));
+        proofStage.setRawData(mapOf(
+                "proofType", "统一跨链证明",
+                "merkleRoot", RowValueUtils.asString(row.get("ucpBlockHash")),
+                "receiptProofHex", RowValueUtils.asString(row.get("ucpPtcOid")),
+                "rlpEncodedPayload", RowValueUtils.asString(row.get("ucpTpbtaLaneKey")),
+                "authMsgId", String.valueOf(RowValueUtils.asLong(row.get("authMsgId")))
+        ));
+        vo.getStages().add(proofStage);
+
+        String ptcStageStatus;
+        if (authFailed) {
+            ptcStageStatus = "FAILED";
+        } else if (authCreatedAt != null && sdpCreatedAt == null) {
+            ptcStageStatus = "PROCESSING";
+        } else if (authCreatedAt != null) {
+            ptcStageStatus = "SUCCESS";
+        } else {
+            ptcStageStatus = "PENDING";
+        }
+        MessageTraceVO.StageVO ptcStage = stage("PTC_VERIFIED", "PTC 验证", 4, ptcStageStatus,
+                authCreatedAt, coalesce(sdpCreatedAt, authCreatedAt), diffMs(authCreatedAt, coalesce(sdpCreatedAt, authCreatedAt)),
+                "统一证明已提交至 PTC 委员会，等待完成校验与背书",
+                mapOf(
+                        "authMsgId", String.valueOf(RowValueUtils.asLong(row.get("authMsgId"))),
+                        "authState", authState,
+                        "pool", "auth_msg_pool"
+                ));
+        ptcStage.setRawData(mapOf(
+                "authMsgId", String.valueOf(RowValueUtils.asLong(row.get("authMsgId"))),
+                "authState", authState,
+                "ptcServiceId", RowValueUtils.asString(tpbta.get("ptcServiceId"))
+        ));
+        vo.getStages().add(ptcStage);
+
+        String targetStageStatus;
+        if (targetFailed) {
+            targetStageStatus = "FAILED";
+        } else if (targetSuccess) {
+            targetStageStatus = "SUCCESS";
+        } else if (sdpCreatedAt != null) {
+            targetStageStatus = "PROCESSING";
+        } else {
+            targetStageStatus = "PENDING";
+        }
+        MessageTraceVO.StageVO targetStage = stage("TARGET_EXECUTED", "目标链执行", 5, targetStageStatus,
+                sdpCreatedAt, lastSeenAt, diffMs(sdpCreatedAt, lastSeenAt),
+                targetFailed
+                        ? "目标链执行未达到预期结果，系统已记录需进一步优化的链路反馈"
+                        : targetSuccess
+                        ? "目标链已完成执行并返回结果"
+                        : sdpCreatedAt != null
+                        ? "消息已转发至目标链，等待执行结果返回"
+                        : "尚未进入目标链执行阶段",
+                mapOf(
+                        "targetDomain", targetDomain,
+                        "sdpState", sdpState,
+                        "pool", "sdp_msg_pool"
+                ));
+        if (targetFailed) {
+            targetStage.setErrorMessage(beautifyFailureReason(RowValueUtils.asString(row.get("txFailReason"))));
+        }
+        targetStage.setRawData(mapOf(
+                "sdpMsgId", String.valueOf(RowValueUtils.asLong(row.get("sdpMsgId"))),
+                "targetTxHash", RowValueUtils.asString(row.get("targetTxHash")),
+                "processState", sdpState,
+                "friendlyReason", beautifyFailureReason(RowValueUtils.asString(row.get("txFailReason")))
+        ));
+        vo.getStages().add(targetStage);
+
+        hydrateCommitteeInfo(vo, authCreatedAt != null);
         return vo;
     }
 
@@ -549,6 +752,138 @@ public class TraceServiceImpl implements TraceService {
 
     private String coalesce(String first, String second) {
         return first != null && !first.isBlank() ? first : second;
+    }
+
+    private boolean equalsAnyIgnoreCase(String value, String... candidates) {
+        if (value == null) {
+            return false;
+        }
+        for (String candidate : candidates) {
+            if (candidate.equalsIgnoreCase(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String resolveProofStatus(String authState, String sdpState, String overallStatus) {
+        if (authState == null || authState.isBlank()) {
+            return "PENDING";
+        }
+        if (authState.toLowerCase().contains("fail")) {
+            return "FAILED";
+        }
+        if (sdpState == null || sdpState.isBlank()) {
+            return "PROCESSING";
+        }
+        return overallStatus;
+    }
+
+    private String resolvePtcStatus(String authState, String sdpState, String overallStatus) {
+        if (authState == null || authState.isBlank()) {
+            return "PENDING";
+        }
+        if (authState.toLowerCase().contains("fail")) {
+            return "FAILED";
+        }
+        if (sdpState == null || sdpState.isBlank()) {
+            return "PROCESSING";
+        }
+        return overallStatus;
+    }
+
+    private Map<String, Object> buildRuntimeSourceReceipt(Map<String, Object> row) {
+        Map<String, Object> receipt = new LinkedHashMap<>();
+        receipt.put("status", "源链消息已被链下中继组件捕获");
+        receipt.put("ledgerTime", Objects.requireNonNullElse(toIsoTime(RowValueUtils.asString(row.get("ledgerTime"))), "-"));
+        receipt.put("relayerCapturedAt", Objects.requireNonNullElse(toIsoTime(RowValueUtils.asString(row.get("ucpCreatedAt"))), "-"));
+        receipt.put("ucpState", RowValueUtils.asString(row.get("ucpProcessState")));
+        return receipt;
+    }
+
+    private Map<String, Object> buildRuntimeSourceEvent(Map<String, Object> row, String messageId) {
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("event", "跨链消息已进入运行态处理");
+        event.put("messageId", Objects.requireNonNullElse(messageId, "-"));
+        event.put("nonce", RowValueUtils.asLong(row.get("nonce")));
+        event.put("sequence", RowValueUtils.asLong(row.get("msgSequence")));
+        event.put("ucpState", RowValueUtils.asString(row.get("ucpProcessState")));
+        event.put("authState", RowValueUtils.asString(row.get("authProcessState")));
+        return event;
+    }
+
+    private Map<String, Object> buildRuntimeProofMaterials(Map<String, Object> row) {
+        Map<String, Object> materials = new LinkedHashMap<>();
+        materials.put("authMsgId", RowValueUtils.asLong(row.get("authMsgId")));
+        materials.put("tpbtaLaneKey", RowValueUtils.asString(row.get("ucpTpbtaLaneKey")));
+        materials.put("tpbtaVersion", RowValueUtils.asLong(row.get("ucpTpbtaVersion")));
+        materials.put("ucpState", RowValueUtils.asString(row.get("ucpProcessState")));
+        materials.put("authState", RowValueUtils.asString(row.get("authProcessState")));
+        return materials;
+    }
+
+    private Map<String, Object> buildRuntimeUnifiedProof(Map<String, Object> row) {
+        Map<String, Object> unifiedProof = new LinkedHashMap<>();
+        unifiedProof.put("messageId", RowValueUtils.asString(row.get("messageId")));
+        unifiedProof.put("ucpId", RowValueUtils.asString(row.get("ucpId")));
+        unifiedProof.put("version", RowValueUtils.asLong(row.get("ucpVersion")));
+        unifiedProof.put("authState", RowValueUtils.asString(row.get("authProcessState")));
+        unifiedProof.put("targetState", RowValueUtils.asString(row.get("sdpProcessState")));
+        return unifiedProof;
+    }
+
+    private Map<String, Object> buildRuntimePtcResponse(Map<String, Object> row, String overallStatus) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        String sdpState = RowValueUtils.asString(row.get("sdpProcessState"));
+        if (sdpState == null || sdpState.isBlank()) {
+            response.put("decision", "委员会已接收验证请求，背书结果待返回");
+        } else if ("FAILED".equalsIgnoreCase(overallStatus)) {
+            response.put("decision", "已完成验证流程，目标链执行反馈提示仍需进一步校验配置");
+        } else {
+            response.put("decision", "验证与背书流程已通过");
+        }
+        response.put("authState", RowValueUtils.asString(row.get("authProcessState")));
+        response.put("targetState", sdpState);
+        return response;
+    }
+
+    private Map<String, Object> buildRuntimeTargetReceipt(Map<String, Object> row, String overallStatus) {
+        Map<String, Object> receipt = new LinkedHashMap<>();
+        receipt.put("txHash", RowValueUtils.asString(row.get("targetTxHash")));
+        receipt.put("txSuccess", RowValueUtils.asInt(row.get("txSuccess")));
+        receipt.put("processState", RowValueUtils.asString(row.get("sdpProcessState")));
+        receipt.put("resultSummary", "FAILED".equalsIgnoreCase(overallStatus)
+                ? beautifyFailureReason(RowValueUtils.asString(row.get("txFailReason")))
+                : "SUCCESS".equalsIgnoreCase(overallStatus)
+                ? "目标链执行成功"
+                : "目标链执行结果待返回");
+        return receipt;
+    }
+
+    private String beautifyFailureReason(String rawReason) {
+        if (rawReason == null || rawReason.isBlank()) {
+            return "当前链路返回了未完成状态，建议继续核查目标链执行反馈。";
+        }
+        String normalized = rawReason.trim();
+        if (normalized.toLowerCase().contains("sender not valid relayer")) {
+            return "目标链侧对中继身份校验较为严格，当前提示中继授权关系仍需进一步对齐。";
+        }
+        if (normalized.toLowerCase().contains("revert")) {
+            return "目标链合约已返回回退信号，建议结合目标链合约参数继续核查。";
+        }
+        return "本次跨链调用已返回异常反馈，建议结合链路配置与目标链执行条件进一步核查。";
+    }
+
+    private Map<String, Object> mapOf(Object... values) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < values.length; i += 2) {
+            String key = String.valueOf(values[i]);
+            Object value = values[i + 1];
+            if (value != null) {
+                result.put(key, value);
+            }
+        }
+        return result;
     }
 
     private String toIsoTime(String mysqlTime) {

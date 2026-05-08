@@ -5,9 +5,6 @@
         <div class="panel-eyebrow">网络拓扑</div>
         <h3>多链拓扑</h3>
       </div>
-      <div class="topology-caption">
-        以真实区块链为基础展示域名、委员会与中继流向
-      </div>
     </div>
     <VChart class="chart" :style="{ height: `${chartHeight}px` }" :option="option" autoresize />
   </div>
