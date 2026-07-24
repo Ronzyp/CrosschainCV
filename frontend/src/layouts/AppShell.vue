@@ -17,8 +17,8 @@
           <span>MR</span>
         </div>
         <div v-if="sidebarExpanded">
-          <div class="brand-eyebrow">多链互联中继系统浏览器</div>
-          <div class="brand-title">控制台</div>
+          <div class="brand-eyebrow">多链互联中继系统可视化</div>
+          <div class="brand-title">可视化平台</div>
           <div class="brand-subtitle">链路可视化控制台</div>
         </div>
       </div>
@@ -47,7 +47,7 @@
     <main class="app-main">
       <header class="page-banner">
         <div>
-          <h1>多链互联中继系统</h1>
+          <h1>多链互联中继系统可视化</h1>
           <p class="banner-grant">国家重点研发计划&nbsp;&nbsp;编号：2023XXXXXXXXXX</p>
         </div>
       </header>
